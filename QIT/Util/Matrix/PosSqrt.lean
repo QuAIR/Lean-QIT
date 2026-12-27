@@ -249,6 +249,51 @@ theorem psdInvSqrt_support_idempotent
     _ = U * (P * P) * star U := by noncomm_ring
     _ = U * P * star U := by rw [hPP]
 
+/-- The inverse square root on the support is absorbed by the support projector. -/
+theorem psdInvSqrt_mul_support {M : CMatrix a} (hM : M.PosSemidef) :
+    psdInvSqrt M hM.isHermitian *
+      (psdInvSqrt M hM.isHermitian * M * psdInvSqrt M hM.isHermitian) =
+        psdInvSqrt M hM.isHermitian := by
+  let U : CMatrix a := hM.isHermitian.eigenvectorUnitary
+  let R : CMatrix a := Matrix.diagonal (fun i : a =>
+    if 0 < hM.isHermitian.eigenvalues i
+    then (↑(Real.rpow (hM.isHermitian.eigenvalues i) (-(1 : ℝ) / 2)) : ℂ)
+    else (0 : ℂ))
+  let P : CMatrix a := Matrix.diagonal (fun i : a =>
+    if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0)
+  have hK : psdInvSqrt M hM.isHermitian = U * R * star U := by
+    rfl
+  have hP : psdInvSqrt M hM.isHermitian * M * psdInvSqrt M hM.isHermitian =
+      U * P * star U := by
+    simpa [U, P] using psdInvSqrt_support_eq hM
+  have hU : star U * U = 1 := by
+    simp [U, Unitary.coe_star_mul_self hM.isHermitian.eigenvectorUnitary]
+  have hRP : R * P = R := by
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      by_cases hi : 0 < hM.isHermitian.eigenvalues i <;> simp [R, P, hi]
+    · simp [R, P, hij]
+  calc
+    psdInvSqrt M hM.isHermitian *
+        (psdInvSqrt M hM.isHermitian * M * psdInvSqrt M hM.isHermitian) =
+        (U * R * star U) * (U * P * star U) := by rw [hP, hK]
+    _ = U * R * (star U * U) * P * star U := by noncomm_ring
+    _ = U * (R * P) * star U := by rw [hU]; noncomm_ring
+    _ = U * R * star U := by rw [hRP]
+    _ = psdInvSqrt M hM.isHermitian := hK.symm
+
+/-- The support projector absorbs the inverse square root on the left. -/
+theorem support_mul_psdInvSqrt {M : CMatrix a} (hM : M.PosSemidef) :
+    (psdInvSqrt M hM.isHermitian * M * psdInvSqrt M hM.isHermitian) *
+      psdInvSqrt M hM.isHermitian = psdInvSqrt M hM.isHermitian := by
+  let K : CMatrix a := psdInvSqrt M hM.isHermitian
+  let P : CMatrix a := K * M * K
+  have hK : K.IsHermitian := psdInvSqrt_isHermitian M hM.isHermitian
+  have hP : P.IsHermitian := psdInvSqrt_support_isHermitian hM
+  have h := congrArg Matrix.conjTranspose (show K * P = K from psdInvSqrt_mul_support hM)
+  simpa only [Matrix.conjTranspose_mul, hK.eq, hP.eq] using h
+
 /-- The sandwich `psdInvSqrt M * M * psdInvSqrt M` is bounded above by the
 identity: it is an effect (the support projector of `M`).
 [Wilde2011Qst, qit-notes.tex:29363-29415] -/
@@ -293,6 +338,147 @@ theorem psdInvSqrt_support_le_one
   rw [Matrix.posSemidef_diagonal_iff]
   intro i
   by_cases hi : 0 < hM.isHermitian.eigenvalues i <;> simp [hi]
+
+/-- The inverse square root on the support is the continuous-functional-calculus
+power `M ↦ M^{-1/2}` for a positive semidefinite matrix. -/
+theorem psdInvSqrt_eq_cfc_rpow {M : CMatrix a} (hM : M.PosSemidef) :
+    psdInvSqrt M hM.isHermitian = CFC.rpow M (-(1 : ℝ) / 2) := by
+  have hcfc : CFC.rpow M (-(1 : ℝ) / 2) =
+      cfc (fun x : ℝ => x ^ (-(1 : ℝ) / 2)) M := by
+    simpa using CFC.rpow_eq_cfc_real (a := M) (y := -(1 : ℝ) / 2)
+      (Matrix.nonneg_iff_posSemidef.mpr hM)
+  rw [hcfc, Matrix.IsHermitian.cfc_eq hM.isHermitian, Matrix.IsHermitian.cfc]
+  simp only [Unitary.conjStarAlgAut_apply, Function.comp_def, psdInvSqrt]
+  have hdiag : (fun i : a => if 0 < hM.isHermitian.eigenvalues i
+        then ((Real.rpow (hM.isHermitian.eigenvalues i) (-(1 : ℝ) / 2) : ℝ) : ℂ)
+        else (0 : ℂ)) =
+      (fun i : a => RCLike.ofReal (hM.isHermitian.eigenvalues i ^ (-(1 : ℝ) / 2))) := by
+    funext i
+    by_cases hi : 0 < hM.isHermitian.eigenvalues i
+    · simp [hi]
+    · have hzero : hM.isHermitian.eigenvalues i = 0 := by
+        have := hM.eigenvalues_nonneg i
+        linarith
+      rw [hzero]
+      simp [Real.zero_rpow (by norm_num : (-(1 : ℝ) / 2) ≠ 0)]
+  rw [hdiag]
+
+/-- The inverse square root of the identity is the identity. -/
+theorem psdInvSqrt_one (h : (1 : CMatrix a).IsHermitian) :
+    psdInvSqrt (1 : CMatrix a) h = 1 := by
+  rw [psdInvSqrt_eq_cfc_rpow (M := (1 : CMatrix a)) Matrix.PosSemidef.one]
+  exact CFC.one_rpow (A := CMatrix a) (x := -(1 : ℝ) / 2)
+
+/-- Auxiliary: the inverse square root on the support and the square root of a
+positive semidefinite matrix commute, since both are realized in the same
+eigenbasis (continuous-functional-calculus images of the same Hermitian).
+[Wilde2011Qst, qit-notes.tex:29363-29415] -/
+theorem psdInvSqrt_mul_psdSqrt {M : CMatrix a} (hM : M.PosSemidef) :
+    psdInvSqrt M hM.isHermitian * psdSqrt M =
+      psdSqrt M * psdInvSqrt M hM.isHermitian := by
+  let U : CMatrix a := hM.isHermitian.eigenvectorUnitary
+  have hU : star U * U = (1 : CMatrix a) :=
+    by simp [U, Unitary.coe_star_mul_self hM.isHermitian.eigenvectorUnitary]
+  have hdiag_comm (D₁ D₂ : CMatrix a) :
+      U * D₁ * star U * (U * D₂ * star U) = U * (D₁ * D₂) * star U := by
+    calc (U * D₁ * star U) * (U * D₂ * star U)
+        = U * D₁ * (star U * U) * D₂ * star U := by noncomm_ring
+      _ = U * D₁ * 1 * D₂ * star U := by rw [hU]
+      _ = U * (D₁ * D₂) * star U := by noncomm_ring
+  have hRspec : psdSqrt M =
+      U * Matrix.diagonal (fun i =>
+        (↑((hM.isHermitian.eigenvalues i) ^ ((1:ℝ)/2) : ℝ) : ℂ)) * star U := by
+    show CFC.sqrt M = _
+    rw [CFC.sqrt_eq_rpow, CFC.rpow_eq_cfc_real (a := M) (y := (1:ℝ)/2)
+        (Matrix.nonneg_iff_posSemidef.mpr hM),
+      Matrix.IsHermitian.cfc_eq hM.isHermitian, Matrix.IsHermitian.cfc]
+    simp only [Unitary.conjStarAlgAut_apply, Function.comp_def]
+    rfl
+  have hBspec : psdInvSqrt M hM.isHermitian =
+      U * Matrix.diagonal (fun i : a =>
+        if 0 < hM.isHermitian.eigenvalues i
+        then (↑(Real.rpow (hM.isHermitian.eigenvalues i) (-(1:ℝ)/2)) : ℂ) else (0 : ℂ)) * star U := by
+    rfl
+  simp only [hRspec, hBspec]
+  set Dinv : CMatrix a := Matrix.diagonal (fun i : a =>
+    if 0 < hM.isHermitian.eigenvalues i
+    then (↑(Real.rpow (hM.isHermitian.eigenvalues i) (-(1:ℝ)/2)) : ℂ) else (0 : ℂ)) with _
+  set Dsqrt : CMatrix a := Matrix.diagonal (fun i =>
+    (↑((hM.isHermitian.eigenvalues i) ^ ((1:ℝ)/2) : ℝ) : ℂ)) with _
+  have hdiag_comm' : (U * Dinv * star U) * (U * Dsqrt * star U) = U * (Dinv * Dsqrt) * star U :=
+    hdiag_comm Dinv Dsqrt
+  have hdiag_comm'' : (U * Dsqrt * star U) * (U * Dinv * star U) = U * (Dsqrt * Dinv) * star U :=
+    hdiag_comm Dsqrt Dinv
+  have hDD : Dinv * Dsqrt = Dsqrt * Dinv := by
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      simp only [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply,
+        Dinv, Dsqrt, reduceIte]
+      exact mul_comm _ _
+    · simp only [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, Dinv, Dsqrt, hij, ite_false]
+  rw [hdiag_comm', hdiag_comm'', hDD]
+
+/-- For positive semidefinite `M` with square root `R = psdSqrt M` and
+inverse-square-root-on-support `B = psdInvSqrt M`, the product `B * R` equals
+the spectral support projector of `M` (it is `λ^{-1/2}·λ^{1/2} = 1` on the
+support and `0` on the kernel). This is the same diagonal mask appearing in
+`psdInvSqrt_support_eq`, since `B = U·diag(λ^{-1/2})·U†` and
+`R = U·diag(λ^{1/2})·U†` share the eigenvector basis `U`.
+[Wilde2011Qst, qit-notes.tex:29363-29415] -/
+theorem psdInvSqrt_mul_psdSqrt_eq_support {M : CMatrix a} (hM : M.PosSemidef) :
+    psdInvSqrt M hM.isHermitian * psdSqrt M =
+      (hM.isHermitian.eigenvectorUnitary : CMatrix a) *
+        Matrix.diagonal (fun i : a =>
+          if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0) *
+        star (hM.isHermitian.eigenvectorUnitary : CMatrix a) := by
+  let U : CMatrix a := hM.isHermitian.eigenvectorUnitary
+  let Dinv : CMatrix a := Matrix.diagonal (fun i : a =>
+    if 0 < hM.isHermitian.eigenvalues i
+    then (↑(Real.rpow (hM.isHermitian.eigenvalues i) (-(1:ℝ)/2)) : ℂ) else (0 : ℂ))
+  let Dsqrt : CMatrix a := Matrix.diagonal (fun i =>
+    (↑((hM.isHermitian.eigenvalues i) ^ ((1:ℝ)/2) : ℝ) : ℂ))
+  have hU : star U * U = 1 := by
+    simp [U, Unitary.coe_star_mul_self hM.isHermitian.eigenvectorUnitary]
+  have hBspec : psdInvSqrt M hM.isHermitian = U * Dinv * star U := by rfl
+  have hRspec : psdSqrt M = U * Dsqrt * star U := by
+    show CFC.sqrt M = _
+    rw [CFC.sqrt_eq_rpow, CFC.rpow_eq_cfc_real (a := M) (y := (1:ℝ)/2)
+        (Matrix.nonneg_iff_posSemidef.mpr hM),
+      Matrix.IsHermitian.cfc_eq hM.isHermitian, Matrix.IsHermitian.cfc]
+    simp only [Unitary.conjStarAlgAut_apply, Function.comp_def]
+    rfl
+  have hDD : Dinv * Dsqrt =
+      Matrix.diagonal (fun i : a =>
+        if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0) := by
+    show (Matrix.diagonal _ * Matrix.diagonal _) =
+      Matrix.diagonal (fun i : a =>
+        if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0)
+    ext i j
+    by_cases hij : i = j
+    · subst j
+      simp only [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply]
+      by_cases hi : 0 < hM.isHermitian.eigenvalues i
+      · simp only [hi, ↓reduceIte]
+        have hreal : (hM.isHermitian.eigenvalues i) ^ (-(1:ℝ)/2) *
+            (hM.isHermitian.eigenvalues i) ^ ((1:ℝ)/2) = 1 := by
+          have hsum : (-(1:ℝ)/2) + (1:ℝ)/2 = 0 := by ring
+          rw [← Real.rpow_add hi, hsum, Real.rpow_zero]
+        exact_mod_cast hreal
+      · have heig_nn : 0 ≤ hM.isHermitian.eigenvalues i := hM.eigenvalues_nonneg i
+        have heig_zero : hM.isHermitian.eigenvalues i = 0 := by linarith
+        simp only [heig_zero, reduceIte]
+        have hn : ¬ (0 : ℝ) < 0 := lt_irrefl _
+        simp only [hn, ↓reduceIte]
+        exact zero_mul _
+    · simp only [Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply, hij, ↓reduceIte]
+  rw [hBspec, hRspec]
+  calc (U * Dinv * star U) * (U * Dsqrt * star U)
+      = U * Dinv * (star U * U) * Dsqrt * star U := by noncomm_ring
+    _ = U * Dinv * 1 * Dsqrt * star U := by rw [hU]
+    _ = U * (Dinv * Dsqrt) * star U := by noncomm_ring
+    _ = U * Matrix.diagonal (fun i : a =>
+          if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0) * star U := by rw [hDD]
 
 end
 

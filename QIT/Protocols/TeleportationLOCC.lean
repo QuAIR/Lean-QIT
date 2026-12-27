@@ -346,6 +346,43 @@ theorem teleportationLOCCResourceChannel_preserves_reference
   rw [teleportationLOCCResourceChannel_eq_teleportationChannel]
   exact teleportation_preserves_reference d r rho
 
+private theorem channel_eq_of_map_eq
+    {a : Type u} [Fintype a] [DecidableEq a]
+    {b : Type v} [Fintype b] [DecidableEq b]
+    {Phi Psi : Channel a b} (h : Phi.map = Psi.map) : Phi = Psi := by
+  cases Phi with
+  | mk phi phiCP phiTP phiPos =>
+      cases Psi with
+      | mk psi psiCP psiTP psiPos =>
+          dsimp only at h
+          cases h
+          rfl
+
+/-- The product of two identity channels is the identity channel on the
+product system. -/
+theorem idChannel_prod_idChannel (r : Type v) [Fintype r] [DecidableEq r]
+    (d : Type u) [Fintype d] [DecidableEq d] :
+    (Channel.idChannel r).prod (Channel.idChannel d) =
+      Channel.idChannel (Prod r d) := by
+  apply channel_eq_of_map_eq
+  change MatrixMap.kron (Channel.idChannel r).map (Channel.idChannel d).map =
+    (Channel.idChannel (Prod r d)).map
+  ext X xy xy'
+  simp [Channel.idChannel, MatrixMap.ofKraus, MatrixMap.kron, Matrix.single,
+    ite_and]
+  rfl
+
+/-- The identity channel extended by the teleportation LOCC resource channel
+is the identity on the combined system: adjoining the teleportation gadget to
+a spectator wire is exact. -/
+theorem idChannel_prod_teleportationLOCCResourceChannel
+    (r : Type v) [Fintype r] [DecidableEq r]
+    (d : Type u) [Fintype d] [DecidableEq d] [Nonempty d] :
+    (Channel.idChannel r).prod (teleportationLOCCResourceChannel d) =
+      Channel.idChannel (Prod r d) := by
+  rw [teleportationLOCCResourceChannel_eq_idChannel]
+  exact idChannel_prod_idChannel r d
+
 end
 
 end QIT

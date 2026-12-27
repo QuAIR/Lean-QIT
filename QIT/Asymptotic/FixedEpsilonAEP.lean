@@ -89,7 +89,9 @@ private theorem fixedEpsilon_min_rate_le_max_rate_add_correction
             log2 (1 / (1 - (ε + ε') ^ 2)) / (n : ℝ)
       ring
 
-private theorem canonicalAEPpurification_marginalAB
+/-- The canonical AEP purification regrouping preserves the original
+bipartite marginal. -/
+theorem canonicalAEPpurification_marginalAB
     [Nonempty a] [Nonempty b]
     (ρ : State (Prod a b)) :
     let Ω : PureVector (Prod (Prod a b) (Prod a b)) :=

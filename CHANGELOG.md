@@ -4,6 +4,27 @@ This file records notable changes to the public Lean-QIT package.
 
 ## [Unreleased]
 
+### Added
+
+- Finite-dimensional quantum reverse Shannon theorem with a concrete
+  embezzling-assisted simulator, vanishing full diamond error and attained
+  classical rate equal to entanglement-assisted capacity. The simulator
+  uses only classical communication at every blocklength. This also gives
+  zero cost for a constant channel and twice the log-dimension for an
+  identity channel.
+- Coherent radix-four state splitting with a single label register.
+  Fixed-reference smoothing costs one error radius. Unrestricted smoothing
+  costs two radii. The corresponding finite-block simulation bound has a
+  constant overhead of eight classical bits after teleportation.
+
+### Deferred
+
+- The unrestricted single-radius one-shot estimate remains open. The
+  finite-block bound and asymptotic capacity equality both follow from
+  the unrestricted two-radius construction.
+- The new theorem catalog entries await independent statement review before
+  publication.
+
 ## [0.2.0] - 2026-10-22
 
 ### Added

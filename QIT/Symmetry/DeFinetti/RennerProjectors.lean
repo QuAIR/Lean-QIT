@@ -351,6 +351,155 @@ theorem rennerMIIDProjectorFor_mulVec_pure_eq_self {m r : ℕ}
   rennerMIIDProjectorFor_mulVec_eq_self_of_mem (a := a)
     (pureVector_mem_RennerMIIDSubspace (a := a) hψ)
 
+private theorem rennerMIIDSubspace_permutation_toEuclideanLin_mem {m r : ℕ}
+    (ν : PureVector a) (τ : Equiv.Perm (Fin (m + r)))
+    (v : EuclideanSpace ℂ (TensorPower a (m + r)))
+    (hv : v ∈ RennerMIIDSubspace a m r ν) :
+    (permutationMatrix (a := a) (m + r) τ).toEuclideanLin v ∈
+      RennerMIIDSubspace a m r ν := by
+  rw [RennerMIIDSubspace] at hv
+  induction hv using Submodule.span_induction with
+  | mem w hw =>
+      rcases hw with ⟨ψ, hψ, rfl⟩
+      have hmem := pureVector_mem_RennerMIIDSubspace
+        (PureVector.isRennerMIIDIn_reindex_perm τ hψ)
+      change WithLp.toLp 2
+        ((permutationMatrix (a := a) (m + r) τ).mulVec ψ.amp) ∈
+          RennerMIIDSubspace a m r ν
+      rw [permutationMatrix_mulVec]
+      exact hmem
+  | zero => simp
+  | add x y _ _ hx hy =>
+      simpa only [map_add] using Submodule.add_mem _ hx hy
+  | smul c x _ hx =>
+      simpa only [map_smul] using Submodule.smul_mem _ c hx
+
+private theorem rennerMIIDSubspace_permutation_mulVec_mem {m r : ℕ}
+    (ν : PureVector a) (τ : Equiv.Perm (Fin (m + r)))
+    {v : TensorPower a (m + r) → ℂ}
+    (hv : WithLp.toLp 2 v ∈ RennerMIIDSubspace a m r ν) :
+    WithLp.toLp 2 ((permutationMatrix (a := a) (m + r) τ).mulVec v) ∈
+      RennerMIIDSubspace a m r ν := by
+  simpa [Matrix.toEuclideanLin, Matrix.toLpLin] using
+    rennerMIIDSubspace_permutation_toEuclideanLin_mem ν τ (WithLp.toLp 2 v) hv
+
+private theorem matrix_eq_of_mulVec_eq {α : Type u}
+    [Fintype α] [DecidableEq α] {A B : CMatrix α}
+    (h : ∀ v, A.mulVec v = B.mulVec v) : A = B := by
+  apply Matrix.toEuclideanLin.injective
+  ext v i
+  exact congrFun (h (WithLp.ofLp v)) i
+
+private theorem rennerMIIDProjectorFor_permutation_sandwich {m r : ℕ}
+    (ν : PureVector a) (τ : Equiv.Perm (Fin (m + r))) :
+    rennerMIIDProjectorFor (a := a) m r ν *
+        permutationMatrix (a := a) (m + r) τ *
+        rennerMIIDProjectorFor (a := a) m r ν =
+      permutationMatrix (a := a) (m + r) τ *
+        rennerMIIDProjectorFor (a := a) m r ν := by
+  apply matrix_eq_of_mulVec_eq
+  intro v
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+  apply rennerMIIDProjectorFor_mulVec_eq_self_of_mem
+  apply rennerMIIDSubspace_permutation_mulVec_mem ν τ
+  change (rennerMIIDProjectorFor (a := a) m r ν).toEuclideanLin
+    (WithLp.toLp 2 v) ∈ RennerMIIDSubspace a m r ν
+  rw [rennerMIIDProjectorFor_toEuclideanLin]
+  exact (RennerMIIDSubspace a m r ν).starProjection_apply_mem _
+
+/-- The fixed Renner m-IID projector commutes with every tensor-factor
+permutation. This expresses permutation invariance of its support span, not
+containment of that span in the symmetric subspace. -/
+theorem permutationMatrix_mul_rennerMIIDProjectorFor {m r : ℕ} (ν : PureVector a)
+    (τ : Equiv.Perm (Fin (m + r))) :
+    permutationMatrix (a := a) (m + r) τ *
+        rennerMIIDProjectorFor (a := a) m r ν =
+      rennerMIIDProjectorFor (a := a) m r ν *
+        permutationMatrix (a := a) (m + r) τ := by
+  have hsand := rennerMIIDProjectorFor_permutation_sandwich ν τ
+  have hsand_inv := rennerMIIDProjectorFor_permutation_sandwich ν τ⁻¹
+  have hPherm := rennerMIIDProjectorFor_isHermitian (a := a) (m := m) (r := r) ν
+  have hconj := congrArg Matrix.conjTranspose hsand_inv
+  simp only [Matrix.conjTranspose_mul, hPherm.eq,
+    permutationMatrix_conjTranspose, inv_inv] at hconj
+  calc
+    permutationMatrix (a := a) (m + r) τ *
+        rennerMIIDProjectorFor (a := a) m r ν =
+      rennerMIIDProjectorFor (a := a) m r ν *
+        permutationMatrix (a := a) (m + r) τ *
+          rennerMIIDProjectorFor (a := a) m r ν := hsand.symm
+    _ = rennerMIIDProjectorFor (a := a) m r ν *
+        (permutationMatrix (a := a) (m + r) τ *
+          rennerMIIDProjectorFor (a := a) m r ν) := Matrix.mul_assoc _ _ _
+    _ = rennerMIIDProjectorFor (a := a) m r ν *
+        permutationMatrix (a := a) (m + r) τ := hconj
+
+/-- Reynolds averaging gives commutation of the fixed Renner projector with
+the symmetric-subspace projector. -/
+theorem symmetricProjectionMatrix_mul_rennerMIIDProjectorFor {m r : ℕ}
+    (ν : PureVector a) :
+    symmetricProjectionMatrix (a := a) (m + r) *
+        rennerMIIDProjectorFor (a := a) m r ν =
+      rennerMIIDProjectorFor (a := a) m r ν *
+        symmetricProjectionMatrix (a := a) (m + r) := by
+  rw [symmetricProjectionMatrix_eq_perm_average]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.sum_mul, Matrix.mul_sum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro τ _
+  exact permutationMatrix_mul_rennerMIIDProjectorFor ν τ
+
+theorem rennerMIIDProjectorFor_mul_symmetricProjectionMatrix {m r : ℕ}
+    (ν : PureVector a) :
+    rennerMIIDProjectorFor (a := a) m r ν *
+        symmetricProjectionMatrix (a := a) (m + r) =
+      symmetricProjectionMatrix (a := a) (m + r) *
+        rennerMIIDProjectorFor (a := a) m r ν :=
+  (symmetricProjectionMatrix_mul_rennerMIIDProjectorFor (a := a) ν).symm
+
+/-- Every unitary rotation of the Renner m-IID projector also commutes with the
+symmetric-subspace projector. -/
+theorem symmetricProjectionMatrix_mul_rennerMIIDProjector {m r : ℕ}
+    (ν : PureVector a) (U : Matrix.unitaryGroup a ℂ) :
+    symmetricProjectionMatrix (a := a) (m + r) *
+        rennerMIIDProjector (a := a) m r ν U =
+      rennerMIIDProjector (a := a) m r ν U *
+        symmetricProjectionMatrix (a := a) (m + r) := by
+  let Un : CMatrix (TensorPower a (m + r)) := unitaryTensorPowerMatrix U (m + r)
+  let S : CMatrix (TensorPower a (m + r)) := symmetricProjectionMatrix (a := a) (m + r)
+  let P : CMatrix (TensorPower a (m + r)) := rennerMIIDProjectorFor (a := a) m r ν
+  have hbase : S * P = P * S := symmetricProjectionMatrix_mul_rennerMIIDProjectorFor ν
+  have hU : S * Un = Un * S := by
+    simpa [S, Un] using symmetricProjectionMatrix_mul_unitaryTensorPowerMatrix
+      (a := a) U (m + r)
+  have hUnstar : star Un =
+      (unitaryTensorPowerMatrix U⁻¹ (m + r) : CMatrix (TensorPower a (m + r))) := by
+    change star (unitaryTensorPowerMatrix U (m + r) :
+      CMatrix (TensorPower a (m + r))) = _
+    rw [Matrix.star_eq_conjTranspose, unitaryTensorPowerMatrix_conjTranspose]
+  have hstar : S * star Un = star Un * S := by
+    rw [hUnstar]
+    simpa [S] using symmetricProjectionMatrix_mul_unitaryTensorPowerMatrix
+      (a := a) U⁻¹ (m + r)
+  dsimp [rennerMIIDProjector, rennerMIIDProjectorId]
+  change S * (Un * P * star Un) = (Un * P * star Un) * S
+  calc
+    S * (Un * P * star Un) = (S * Un) * P * star Un := by noncomm_ring
+    _ = (Un * S) * P * star Un := by rw [hU]
+    _ = Un * (S * P) * star Un := by noncomm_ring
+    _ = Un * (P * S) * star Un := by rw [hbase]
+    _ = (Un * P) * (S * star Un) := by noncomm_ring
+    _ = (Un * P) * (star Un * S) := by rw [hstar]
+    _ = (Un * P * star Un) * S := by noncomm_ring
+
+theorem rennerMIIDProjector_mul_symmetricProjectionMatrix {m r : ℕ}
+    (ν : PureVector a) (U : Matrix.unitaryGroup a ℂ) :
+    rennerMIIDProjector (a := a) m r ν U *
+        symmetricProjectionMatrix (a := a) (m + r) =
+      symmetricProjectionMatrix (a := a) (m + r) *
+        rennerMIIDProjector (a := a) m r ν U :=
+  (symmetricProjectionMatrix_mul_rennerMIIDProjector (a := a) ν U).symm
+
 theorem State.supportedOnRennerMIIDSubspace_of_rankOne {m r : ℕ}
     {ν : PureVector a} {ψ : PureVector (TensorPower a (m + r))}
     (hψ : ψ.IsRennerMIIDIn (a := a) (m := m) (r := r) ν) :
@@ -1112,6 +1261,19 @@ private theorem rennerMIIDProjectorZero_continuous
 
 namespace State
 
+/-- Symmetric support gives the projector-sandwich fixed-point identity used by
+both the Schur/Gamma calculation and the split-block projection identities. -/
+theorem symmetricProjectionMatrix_sandwich_of_supported {n : ℕ}
+    {ρ : State (TensorPower a n)}
+    (hρ : ρ.SupportedOnSymmetricSubspace (a := a)) :
+    symmetricProjectionMatrix (a := a) n * ρ.matrix *
+        symmetricProjectionMatrix (a := a) n = ρ.matrix := by
+  exact projection_sandwich_fixed_of_le ρ
+    (symmetricProjectionMatrix (a := a) n)
+    (symmetricProjectionMatrix_posSemidef (a := a) n)
+    (symmetricProjectionMatrix_idempotent (a := a) n)
+    (by simpa [State.SupportedOnSymmetricSubspace] using hρ)
+
 /-- If a state on `n+k` tensor factors is supported on the global symmetric
 subspace, then after the source `n|k` split it is fixed by projecting the
 right `k` block onto its symmetric subspace. -/
@@ -1147,6 +1309,47 @@ theorem splitRightSymmetricProjection_mul_of_supported {n k : ℕ}
   have hQPs : Q * Psplit = Psplit := by
     simpa [Q, Psplit, Pfull, e] using
       kronecker_one_symmetricProjection_mul_reindexed_symmetricProjection
+        (a := a) n k
+  calc
+    Q * ρsplit = Q * (Psplit * ρsplit * Psplit) := by rw [hsplit_fixed]
+    _ = (Q * Psplit) * ρsplit * Psplit := by noncomm_ring
+    _ = Psplit * ρsplit * Psplit := by rw [hQPs]
+    _ = ρsplit := hsplit_fixed
+
+/-- Global symmetric support is also fixed by projection of the retained/left
+`n` block after the source `n|k` split. -/
+theorem splitLeftSymmetricProjection_mul_of_supported {n k : ℕ}
+    {ρ : State (TensorPower a (n + k))}
+    (hρ : ρ.SupportedOnSymmetricSubspace (a := a)) :
+    Matrix.kronecker (symmetricProjectionMatrix (a := a) n)
+        (1 : CMatrix (TensorPower a k)) *
+      (ρ.reindex (tensorPowerTakeDropEquiv a n k)).matrix =
+      (ρ.reindex (tensorPowerTakeDropEquiv a n k)).matrix := by
+  let e := tensorPowerTakeDropEquiv a n k
+  let Pfull : CMatrix (TensorPower a (n + k)) :=
+    symmetricProjectionMatrix (a := a) (n + k)
+  let Psplit : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    Pfull.submatrix e.symm e.symm
+  let Q : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    Matrix.kronecker (symmetricProjectionMatrix (a := a) n)
+      (1 : CMatrix (TensorPower a k))
+  let ρsplit : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    (ρ.reindex e).matrix
+  have hfull_fixed : Pfull * ρ.matrix * Pfull = ρ.matrix := by
+    exact projection_sandwich_fixed_of_le ρ Pfull
+      (by simpa [Pfull] using symmetricProjectionMatrix_posSemidef (a := a) (n + k))
+      (by simpa [Pfull] using symmetricProjectionMatrix_idempotent (a := a) (n + k))
+      (by simpa [State.SupportedOnSymmetricSubspace, Pfull] using hρ)
+  have hsplit_fixed : Psplit * ρsplit * Psplit = ρsplit := by
+    have h := congrArg (fun M : CMatrix (TensorPower a (n + k)) =>
+      M.submatrix e.symm e.symm) hfull_fixed
+    change (Pfull * ρ.matrix * Pfull).submatrix e.symm e.symm =
+      ρ.matrix.submatrix e.symm e.symm at h
+    rw [submatrix_equiv_mul_renner, submatrix_equiv_mul_renner] at h
+    simpa [Psplit, ρsplit, Pfull, e, State.reindex_matrix, Matrix.mul_assoc] using h
+  have hQPs : Q * Psplit = Psplit := by
+    simpa [Q, Psplit, Pfull, e] using
+      kronecker_symmetricProjection_one_mul_reindexed_symmetricProjection
         (a := a) n k
   calc
     Q * ρsplit = Q * (Psplit * ρsplit * Psplit) := by rw [hsplit_fixed]
@@ -1302,6 +1505,22 @@ private theorem integral_trace {α : Type*} [MeasurableSpace α]
     exact ((definettiCMatrixEntryCLM (ι := ι) i i).integral_comp_comm hf).symm
   · intro i _
     exact (definettiCMatrixEntryCLM (ι := ι) i i).integrable_comp hf
+
+private theorem integrable_trace {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {ι : Type v} [Fintype ι] [DecidableEq ι]
+    {f : α → CMatrix ι} (hf : Integrable f μ) :
+    Integrable (fun x => (f x).trace) μ := by
+  simp only [Matrix.trace]
+  apply integrable_finsetSum Finset.univ
+  intro i _
+  exact (definettiCMatrixEntryCLM (ι := ι) i i).integrable_comp hf
+
+private theorem integral_trace_re {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {ι : Type v} [Fintype ι] [DecidableEq ι]
+    {f : α → CMatrix ι} (hf : Integrable f μ) :
+    (∫ x, f x ∂μ).trace.re = ∫ x, (f x).trace.re ∂μ := by
+  rw [integral_trace hf]
+  exact (integral_re (integrable_trace hf)).symm
 
 private noncomputable def definettiCMatrixEntryCLMComplex {ι : Type v}
     [Fintype ι] [DecidableEq ι] (i j : ι) : CMatrix ι →L[ℂ] ℂ :=
@@ -1577,16 +1796,91 @@ theorem rennerRhoUMatrix_trace [Nonempty a] {n k : ℕ}
   rw [rennerRhoUMatrix, Matrix.trace_smul, partialTraceB_trace]
   rfl
 
+private theorem partialTraceB_right_projector
+    {ι : Type u} {κ : Type v} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ]
+    (X : CMatrix (Prod ι κ)) (P : CMatrix κ) (hPid : P * P = P) :
+    partialTraceB (a := ι) (b := κ)
+        (Matrix.kronecker (1 : CMatrix ι) P * X) =
+      partialTraceB (a := ι) (b := κ)
+        (Matrix.kronecker (1 : CMatrix ι) P * X *
+          Matrix.kronecker (1 : CMatrix ι) P) := by
+  classical
+  have hsum (i i' : ι) :
+      (∑ j, ∑ k, P j k * X (i, k) (i', j)) =
+        ∑ j, ∑ k, ∑ l, P j k * X (i, k) (i', l) * P l j := by
+    symm
+    calc
+      (∑ j, ∑ k, ∑ l, P j k * X (i, k) (i', l) * P l j) =
+          ∑ k, ∑ l, ∑ j, P l j * P j k * X (i, k) (i', l) := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun l _ => ?_
+        refine Finset.sum_congr rfl fun j _ => ?_
+        ring
+      _ = ∑ k, ∑ l, (P * P) l k * X (i, k) (i', l) := by
+        simp [Matrix.mul_apply, Finset.sum_mul, mul_assoc]
+      _ = ∑ k, ∑ l, P l k * X (i, k) (i', l) := by rw [hPid]
+      _ = ∑ j, ∑ k, P j k * X (i, k) (i', j) := by rw [Finset.sum_comm]
+  rw [mul_assoc]
+  ext i i'
+  simpa [partialTraceB, Matrix.mul_apply, Matrix.kronecker,
+    Matrix.kroneckerMap_apply, Matrix.one_apply, Fintype.sum_prod_type,
+    Finset.mul_sum, Finset.sum_mul, mul_assoc] using hsum i i'
+
+/-- General-state positivity of Renner's scaled partial-trace family. -/
+theorem rennerRhoUMatrix_posSemidef [Nonempty a] {n k : ℕ}
+    (ρ : State (TensorPower a (n + k))) (ν : PureVector a)
+    (U : Matrix.unitaryGroup a ℂ) :
+    (ρ.rennerRhoUMatrix (a := a) (n := n) (k := k) ν U).PosSemidef := by
+  let e := tensorPowerTakeDropEquiv a n k
+  let P : CMatrix (TensorPower a k) := rennerMIIDProjectorZero (a := a) k ν U
+  let Q : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    Matrix.kronecker (1 : CMatrix (TensorPower a n)) P
+  let X : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    (ρ.reindex e).matrix
+  have hPid : P * P = P := by
+    simpa [P] using rennerMIIDProjectorZero_idempotent (a := a) k ν U
+  have hPpos : P.PosSemidef := by
+    simpa [P] using rennerMIIDProjectorZero_posSemidef (a := a) k ν U
+  have hQpos : Q.PosSemidef := Matrix.PosSemidef.one.kronecker hPpos
+  have hQherm : Q.IsHermitian := hQpos.isHermitian
+  have hsandwich : (Q * X * Q).PosSemidef := by
+    change (Q * (ρ.reindex e).matrix * Q).PosSemidef
+    simpa only [hQherm.eq, Matrix.mul_assoc] using
+      (ρ.reindex e).pos.conjTranspose_mul_mul_same Q
+  have hpt :
+      partialTraceB (a := TensorPower a n) (b := TensorPower a k) (Q * X) =
+        partialTraceB (a := TensorPower a n) (b := TensorPower a k) (Q * X * Q) := by
+    simpa [Q, X] using partialTraceB_right_projector X P hPid
+  rw [State.rennerRhoUMatrix]
+  change ((Fintype.card (TensorPowerProfile a k) : ℝ) •
+    partialTraceB (a := TensorPower a n) (b := TensorPower a k) (Q * X)).PosSemidef
+  rw [hpt]
+  exact (partialTraceB_posSemidef hsandwich).smul
+    (by positivity : 0 ≤ (Fintype.card (TensorPowerProfile a k) : ℝ))
+
 theorem rennerRhoUMatrix_posSemidef_of_pure [Nonempty a] {n k : ℕ}
     (ψ : PureVector (TensorPower a (n + k))) (ν : PureVector a)
     (U : Matrix.unitaryGroup a ℂ) :
     (ψ.state.rennerRhoUMatrix (a := a) (n := n) (k := k) ν U).PosSemidef := by
+  exact rennerRhoUMatrix_posSemidef ψ.state ν U
+
+private theorem rennerRhoUMatrix_eq_smul_rankOneMatrix_of_pure [Nonempty a] {n k : ℕ}
+    (ψ : PureVector (TensorPower a (n + k))) (ν : PureVector a)
+    (U : Matrix.unitaryGroup a ℂ) :
+    ∃ η : TensorPower a n → ℂ,
+      ψ.state.rennerRhoUMatrix (a := a) (n := n) (k := k) ν U =
+        (Fintype.card (TensorPowerProfile a k) : ℝ) • rankOneMatrix η := by
   let e := tensorPowerTakeDropEquiv a n k
   let η : TensorPower a k → ℂ :=
     (unitaryTensorPowerMatrix U k : CMatrix (TensorPower a k)).mulVec
       (ν.tensorPower k).amp
-  have hP :
-      rennerMIIDProjectorZero (a := a) k ν U = rankOneMatrix η := by
+  let ξ : TensorPower a n → ℂ :=
+    contractedAmp (α := TensorPower a n) (β := TensorPower a k) η
+      ((ψ.reindex e).amp)
+  have hP : rennerMIIDProjectorZero (a := a) k ν U = rankOneMatrix η := by
     rw [rennerMIIDProjectorZero_eq_unitary_rankOneTensorPower]
     exact matrix_mul_rankOneMatrix_mul_conjTranspose
       (unitaryTensorPowerMatrix U k : CMatrix (TensorPower a k))
@@ -1595,20 +1889,30 @@ theorem rennerRhoUMatrix_posSemidef_of_pure [Nonempty a] {n k : ℕ}
       partialTraceB (a := TensorPower a n) (b := TensorPower a k)
         (Matrix.kronecker (1 : CMatrix (TensorPower a n))
             (rennerMIIDProjectorZero (a := a) k ν U) *
-          (ψ.state.reindex e).matrix) =
-        rankOneMatrix
-          (contractedAmp (α := TensorPower a n) (β := TensorPower a k) η
-          ((ψ.reindex e).amp)) := by
+          (ψ.state.reindex e).matrix) = rankOneMatrix ξ := by
     rw [hP, ← PureVector.reindex_state, PureVector.state_matrix]
     exact partialTraceB_kronecker_rankOne_left_mul_rankOne η (ψ.reindex e).amp
-  rw [rennerRhoUMatrix, hpt]
-  change (((Fintype.card (TensorPowerProfile a k) : ℝ) •
-    rankOneMatrix
-      (contractedAmp (α := TensorPower a n) (β := TensorPower a k) η
-        ((ψ.reindex e).amp))).PosSemidef)
-  exact (rankOneMatrix_pos
-    (contractedAmp (α := TensorPower a n) (β := TensorPower a k) η
-      ((ψ.reindex e).amp))).smul (by positivity : 0 ≤ (Fintype.card (TensorPowerProfile a k) : ℝ))
+  refine ⟨ξ, ?_⟩
+  rw [State.rennerRhoUMatrix, hpt]
+  change (Fintype.card (TensorPowerProfile a k) : ℝ) • rankOneMatrix ξ = _
+  rfl
+
+private theorem rank_real_smul_le {ι : Type*} [Fintype ι]
+    (A : CMatrix ι) (t : ℝ) : (t • A).rank ≤ A.rank := by
+  by_cases ht : t = 0
+  · simp [ht]
+  · have htC : (t : ℂ) ∈ nonZeroDivisors ℂ :=
+      mem_nonZeroDivisors_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr ht)
+    change (((t : ℂ) • A).rank ≤ A.rank)
+    exact (Matrix.rank_smul_of_mem_nonZeroDivisors A htC).le
+
+private theorem rennerRhoUMatrix_rank_le_one_of_pure [Nonempty a] {n k : ℕ}
+    (ψ : PureVector (TensorPower a (n + k))) (ν : PureVector a)
+    (U : Matrix.unitaryGroup a ℂ) :
+    (ψ.state.rennerRhoUMatrix (a := a) (n := n) (k := k) ν U).rank ≤ 1 := by
+  obtain ⟨η, hη⟩ := rennerRhoUMatrix_eq_smul_rankOneMatrix_of_pure ψ ν U
+  rw [hη]
+  exact (rank_real_smul_le _ _).trans (rankOneMatrix_rank_le_one η)
 
 private theorem rennerRhoUMatrix_continuous [Nonempty a] {n k : ℕ}
     (ρ : State (TensorPower a (n + k))) (ν : PureVector a) :
@@ -1642,6 +1946,109 @@ def rennerProjectedRhoUMatrix [Nonempty a] {m k r : ℕ}
     (ρ.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U) *
       rennerMIIDProjector (a := a) m r ν U
 
+/-- Global symmetric support passes through the retained-block partial trace,
+so every unprojected Renner operator is supported on the symmetric subspace. -/
+theorem rennerRhoUMatrix_symmetricProjectionMatrix_sandwich_of_supported
+    [Nonempty a] {n k : ℕ}
+    (ρ : State (TensorPower a (n + k))) (ν : PureVector a)
+    (hρ : ρ.SupportedOnSymmetricSubspace (a := a))
+    (U : Matrix.unitaryGroup a ℂ) :
+    symmetricProjectionMatrix (a := a) n *
+        ρ.rennerRhoUMatrix (a := a) (n := n) (k := k) ν U *
+      symmetricProjectionMatrix (a := a) n =
+        ρ.rennerRhoUMatrix (a := a) (n := n) (k := k) ν U := by
+  let S : CMatrix (TensorPower a n) := symmetricProjectionMatrix (a := a) n
+  let Q : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    Matrix.kronecker S (1 : CMatrix (TensorPower a k))
+  let R : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    Matrix.kronecker (1 : CMatrix (TensorPower a n))
+      (rennerMIIDProjectorZero (a := a) k ν U)
+  let X : CMatrix (Prod (TensorPower a n) (TensorPower a k)) :=
+    (ρ.reindex (tensorPowerTakeDropEquiv a n k)).matrix
+  let c : ℂ := ((Fintype.card (TensorPowerProfile a k) : ℝ) : ℂ)
+  have hQX : Q * X = X := by
+    simpa [Q, X, S] using splitLeftSymmetricProjection_mul_of_supported
+      (a := a) (n := n) (k := k) hρ
+  have hQherm : Q.IsHermitian := by
+    have hSpos : S.PosSemidef := by
+      simpa [S] using symmetricProjectionMatrix_posSemidef (a := a) n
+    have hQpos : Q.PosSemidef := by
+      simpa [Q] using hSpos.kronecker Matrix.PosSemidef.one
+    exact hQpos.isHermitian
+  have hXherm : X.IsHermitian := (ρ.reindex (tensorPowerTakeDropEquiv a n k)).pos.isHermitian
+  have hXQ : X * Q = X := by
+    have hconj := congrArg Matrix.conjTranspose hQX
+    simpa only [Matrix.conjTranspose_mul, hQherm.eq, hXherm.eq] using hconj
+  have hQR : Q * R = R * Q := by
+    have hmul (A C : CMatrix (TensorPower a n)) (B D : CMatrix (TensorPower a k)) :
+        Matrix.kronecker A B * Matrix.kronecker C D =
+          Matrix.kronecker (A * C) (B * D) := by
+      simpa [Matrix.kronecker] using (Matrix.mul_kronecker_mul A C B D).symm
+    calc
+      Q * R = Matrix.kronecker (S * 1)
+          (1 * rennerMIIDProjectorZero (a := a) k ν U) := by
+        simpa [Q, R] using hmul S 1 1 (rennerMIIDProjectorZero (a := a) k ν U)
+      _ = Matrix.kronecker (1 * S)
+          (rennerMIIDProjectorZero (a := a) k ν U * 1) := by simp
+      _ = R * Q := by
+        symm
+        simpa [Q, R] using hmul 1 S (rennerMIIDProjectorZero (a := a) k ν U) 1
+  have hfix : Q * (R * X) * Q = R * X := by
+    calc
+      Q * (R * X) * Q = (Q * R) * X * Q := by noncomm_ring
+      _ = (R * Q) * X * Q := by rw [hQR]
+      _ = R * (Q * X) * Q := by noncomm_ring
+      _ = R * X * Q := by rw [hQX]
+      _ = R * (X * Q) := by noncomm_ring
+      _ = R * X := by rw [hXQ]
+  rw [rennerRhoUMatrix]
+  change S * (c • partialTraceB (a := TensorPower a n) (b := TensorPower a k) (R * X)) * S =
+    c • partialTraceB (a := TensorPower a n) (b := TensorPower a k) (R * X)
+  rw [Matrix.mul_smul, Matrix.smul_mul]
+  congr 1
+  calc
+    S * partialTraceB (a := TensorPower a n) (b := TensorPower a k) (R * X) * S =
+        partialTraceB (a := TensorPower a n) (b := TensorPower a k)
+          (Q * (R * X)) * S := by
+      rw [partialTraceB_leftKroneckerOne_mul]
+    _ = partialTraceB (a := TensorPower a n) (b := TensorPower a k)
+          (Q * (R * X) * Q) := by
+      rw [partialTraceB_mul_leftKroneckerOne]
+    _ = partialTraceB (a := TensorPower a n) (b := TensorPower a k) (R * X) := by
+      rw [hfix]
+
+/-- The projected Renner family retains symmetric-subspace support in addition
+to its rotated m-IID support. -/
+theorem rennerProjectedRhoUMatrix_symmetricProjectionMatrix_sandwich_of_supported
+    [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a)
+    (hρ : ρ.SupportedOnSymmetricSubspace (a := a))
+    (U : Matrix.unitaryGroup a ℂ) :
+    symmetricProjectionMatrix (a := a) (m + r) *
+        ρ.rennerProjectedRhoUMatrix (a := a) (m := m) (k := k) (r := r) ν U *
+      symmetricProjectionMatrix (a := a) (m + r) =
+        ρ.rennerProjectedRhoUMatrix (a := a) (m := m) (k := k) (r := r) ν U := by
+  let S : CMatrix (TensorPower a (m + r)) := symmetricProjectionMatrix (a := a) (m + r)
+  let P : CMatrix (TensorPower a (m + r)) := rennerMIIDProjector (a := a) m r ν U
+  let A : CMatrix (TensorPower a (m + r)) :=
+    ρ.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
+  have hSP : S * P = P * S := by
+    simpa [S, P] using symmetricProjectionMatrix_mul_rennerMIIDProjector (a := a) ν U
+  have hPS : P * S = S * P := hSP.symm
+  have hA : S * A * S = A := by
+    simpa [S, A] using rennerRhoUMatrix_symmetricProjectionMatrix_sandwich_of_supported
+      ρ ν hρ U
+  dsimp [rennerProjectedRhoUMatrix]
+  change S * (P * A * P) * S = P * A * P
+  calc
+    S * (P * A * P) * S = (S * P) * A * (P * S) := by noncomm_ring
+    _ = (P * S) * A * (P * S) := by rw [hSP]
+    _ = (P * S) * A * (S * P) := by
+      nth_rewrite 2 [hPS]
+      rfl
+    _ = P * (S * A * S) * P := by noncomm_ring
+    _ = P * A * P := by rw [hA]
+
 /-- Haar average of Renner's unprojected operator family. -/
 def rennerRhoUAverageMatrix [Nonempty a] {n k : ℕ}
     (ρ : State (TensorPower a (n + k))) (ν : PureVector a) :
@@ -1657,6 +2064,35 @@ def rennerProjectedRhoUAverageMatrix [Nonempty a] {m k r : ℕ}
   ∫ U : Matrix.unitaryGroup a ℂ,
     ρ.rennerProjectedRhoUMatrix (a := a) (m := m) (k := k) (r := r) ν U
     ∂unitaryHaarMeasure (a := a)
+
+/-- The projected Renner family is continuous in its unitary rotation. -/
+theorem rennerProjectedRhoUMatrix_continuous [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a) :
+    Continuous fun U : Matrix.unitaryGroup a ℂ =>
+      ρ.rennerProjectedRhoUMatrix (a := a) (m := m) (k := k) (r := r) ν U := by
+  have hP := rennerMIIDProjector_continuous (a := a) m r ν
+  have hA := rennerRhoUMatrix_continuous (a := a) (n := m + r) (k := k) ρ ν
+  exact (hP.matrix_mul hA).matrix_mul hP
+
+/-- The projected Renner family is Haar-integrable. -/
+theorem rennerProjectedRhoUMatrix_integrable [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a) :
+    Integrable
+      (fun U : Matrix.unitaryGroup a ℂ =>
+        ρ.rennerProjectedRhoUMatrix (a := a) (m := m) (k := k) (r := r) ν U)
+      (unitaryHaarMeasure (a := a)) :=
+  (rennerProjectedRhoUMatrix_continuous ρ ν).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+
+/-- Pure-input projected Renner operators have rank at most one, including zero. -/
+theorem rennerProjectedRhoUMatrix_rank_le_one_of_pure [Nonempty a] {m k r : ℕ}
+    (ψ : PureVector (TensorPower a ((m + r) + k))) (ν : PureVector a)
+    (U : Matrix.unitaryGroup a ℂ) :
+    (ψ.state.rennerProjectedRhoUMatrix
+      (a := a) (m := m) (k := k) (r := r) ν U).rank ≤ 1 := by
+  rw [rennerProjectedRhoUMatrix]
+  exact (Matrix.rank_mul_le_left _ _).trans
+    ((Matrix.rank_mul_le_right _ _).trans (rennerRhoUMatrix_rank_le_one_of_pure ψ ν U))
 
 /-- The projected Renner family is fixed by the corresponding m-IID
 orthogonal-projector sandwich.  This is the matrix form of support in the
@@ -1678,6 +2114,43 @@ theorem rennerProjectedRhoUMatrix_projector_sandwich [Nonempty a] {m k r : ℕ}
     P * (P * A * P) * P = (P * P) * A * (P * P) := by noncomm_ring
     _ = P * A * P := by rw [hP]
 
+private theorem projector_sandwich_trace_re_le
+    {ι : Type v} [Fintype ι] [DecidableEq ι]
+    (P A : CMatrix ι) (hApos : A.PosSemidef)
+    (hPpos : P.PosSemidef) (hPid : P * P = P) :
+    (P * A * P).trace.re ≤ A.trace.re := by
+  let Q : CMatrix ι := 1 - P
+  have hQpos : Q.PosSemidef := by
+    simpa [Q] using
+      MatrixMap.posSemidef_one_sub_of_posSemidef_idempotent P hPpos hPid
+  have hQherm : Q.IsHermitian := hQpos.isHermitian
+  have hQid : Q * Q = Q := by
+    dsimp [Q]
+    calc
+      (1 - P) * (1 - P) = 1 - P - P + P * P := by noncomm_ring
+      _ = 1 - P := by rw [hPid]; noncomm_ring
+  have hEpos : (Q * A * Q).PosSemidef := by
+    simpa only [hQherm.eq, Matrix.mul_assoc] using
+      hApos.conjTranspose_mul_mul_same Q
+  have htr := (Matrix.PosSemidef.trace_nonneg hEpos).1
+  have hcycle : (Q * A * Q).trace = (Q * A).trace := by
+    calc
+      (Q * A * Q).trace = (Q * (Q * A)).trace := by
+        simpa [Matrix.mul_assoc] using Matrix.trace_mul_cycle Q A Q
+      _ = ((Q * Q) * A).trace := by rw [Matrix.mul_assoc]
+      _ = (Q * A).trace := by rw [hQid]
+  have hPA : (P * A * P).trace = (P * A).trace := by
+    calc
+      (P * A * P).trace = (P * (P * A)).trace := by
+        simpa [Matrix.mul_assoc] using Matrix.trace_mul_cycle P A P
+      _ = ((P * P) * A).trace := by rw [Matrix.mul_assoc]
+      _ = (P * A).trace := by rw [hPid]
+  rw [hcycle] at htr
+  have htr' : 0 ≤ A.trace.re - (P * A).trace.re := by
+    simpa [Q, Matrix.sub_mul, Matrix.one_mul, Matrix.trace_sub, Complex.sub_re] using htr
+  rw [hPA]
+  exact sub_nonneg.mp htr'
+
 theorem rennerProjectedRhoUMatrix_trace [Nonempty a] {m k r : ℕ}
     (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a)
     (U : Matrix.unitaryGroup a ℂ) :
@@ -1695,6 +2168,18 @@ theorem rennerProjectedRhoUMatrix_trace [Nonempty a] {m k r : ℕ}
       simpa [Matrix.mul_assoc] using Matrix.trace_mul_cycle P A P
     _ = ((P * P) * A).trace := by rw [Matrix.mul_assoc]
     _ = (P * A).trace := by rw [hP]
+
+/-- Projecting a Renner operator cannot increase its real trace. -/
+theorem rennerProjectedRhoUMatrix_trace_re_le [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a)
+    (U : Matrix.unitaryGroup a ℂ) :
+    (ρ.rennerProjectedRhoUMatrix
+      (a := a) (m := m) (k := k) (r := r) ν U).trace.re ≤
+        (ρ.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U).trace.re := by
+  exact projector_sandwich_trace_re_le _ _
+    (rennerRhoUMatrix_posSemidef ρ ν U)
+    (rennerMIIDProjector_posSemidef (a := a) (m := m) (r := r) ν U)
+    (rennerMIIDProjector_idempotent (a := a) (m := m) (r := r) ν U)
 
 theorem rennerProjectedRhoUMatrix_posSemidef_of_rennerRhoUMatrix_posSemidef
     [Nonempty a] {m k r : ℕ}
@@ -1718,6 +2203,15 @@ theorem rennerProjectedRhoUMatrix_posSemidef_of_pure
   exact rennerProjectedRhoUMatrix_posSemidef_of_rennerRhoUMatrix_posSemidef
     (a := a) (m := m) (k := k) (r := r) ψ.state ν U
     (rennerRhoUMatrix_posSemidef_of_pure (a := a) (n := m + r) (k := k) ψ ν U)
+
+/-- General-state positivity of Renner's projected family. -/
+theorem rennerProjectedRhoUMatrix_posSemidef [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a)
+    (U : Matrix.unitaryGroup a ℂ) :
+    (ρ.rennerProjectedRhoUMatrix
+      (a := a) (m := m) (k := k) (r := r) ν U).PosSemidef := by
+  exact rennerProjectedRhoUMatrix_posSemidef_of_rennerRhoUMatrix_posSemidef
+    ρ ν U (rennerRhoUMatrix_posSemidef ρ ν U)
 
 theorem rennerProjectedRhoUMatrix_isHermitian_of_rennerRhoUMatrix_isHermitian
     [Nonempty a] {m k r : ℕ}
@@ -1988,30 +2482,72 @@ theorem rennerTraceOutLastK_eq_haarAverage_rhoU [Nonempty a] {n k : ℕ}
   ext i j
   simp [hc_ne]
 
-/-- Renner's gentle-measurement bridge for the projected Haar family, in the
-rank-one source form used in the proof of the de Finetti theorem.  The
-pointwise positivity of `ρ_U` is obtained from the rank-one input
-`ψ.state`, matching Renner `sub.tex:858-860`. -/
-theorem rennerProjectedFamily_gentle_traceNorm_bound [Nonempty a] {m k r : ℕ}
-    (ψ : PureVector (TensorPower a ((m + r) + k))) (ν : PureVector a)
-    (hψsym : ψ.state.SupportedOnSymmetricSubspace (a := a)) :
+/-- Haar averaging preserves the trace loss caused by the m-IID projection. -/
+theorem rennerProjectedRhoUAverageMatrix_trace_re_le_average [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a) :
+    (ρ.rennerProjectedRhoUAverageMatrix
+      (a := a) (m := m) (k := k) (r := r) ν).trace.re ≤
+        (ρ.rennerRhoUAverageMatrix (a := a) (n := m + r) (k := k) ν).trace.re := by
+  let A : Matrix.unitaryGroup a ℂ → CMatrix (TensorPower a (m + r)) :=
+    fun U => ρ.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
+  let B : Matrix.unitaryGroup a ℂ → CMatrix (TensorPower a (m + r)) :=
+    fun U => ρ.rennerProjectedRhoUMatrix (a := a) (m := m) (k := k) (r := r) ν U
+  have hAInt : Integrable A (unitaryHaarMeasure (a := a)) := by
+    simpa [A] using
+      (rennerRhoUMatrix_continuous (a := a) (n := m + r) (k := k) ρ ν).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+  have hBInt : Integrable B (unitaryHaarMeasure (a := a)) := by
+    simpa [B] using rennerProjectedRhoUMatrix_integrable (a := a) ρ ν
+  have hAReal : Integrable (fun U => (A U).trace.re) (unitaryHaarMeasure (a := a)) :=
+    (integrable_trace hAInt).re
+  have hBReal : Integrable (fun U => (B U).trace.re) (unitaryHaarMeasure (a := a)) :=
+    (integrable_trace hBInt).re
+  change (∫ U, B U ∂unitaryHaarMeasure (a := a)).trace.re ≤
+    (∫ U, A U ∂unitaryHaarMeasure (a := a)).trace.re
+  calc
+    (∫ U, B U ∂unitaryHaarMeasure (a := a)).trace.re =
+        ∫ U, (B U).trace.re ∂unitaryHaarMeasure (a := a) := integral_trace_re hBInt
+    _ ≤ ∫ U, (A U).trace.re ∂unitaryHaarMeasure (a := a) := by
+      exact integral_mono hBReal hAReal fun U => by
+        simpa [A, B] using rennerProjectedRhoUMatrix_trace_re_le ρ ν U
+    _ = (∫ U, A U ∂unitaryHaarMeasure (a := a)).trace.re :=
+      (integral_trace_re hAInt).symm
+
+/-- For a symmetric-supported input, the projected Haar barycenter has mass at most one. -/
+theorem rennerProjectedRhoUAverageMatrix_trace_re_le_one [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a)
+    (hρ : ρ.SupportedOnSymmetricSubspace (a := a)) :
+    (ρ.rennerProjectedRhoUAverageMatrix
+      (a := a) (m := m) (k := k) (r := r) ν).trace.re ≤ 1 := by
+  have hle := rennerProjectedRhoUAverageMatrix_trace_re_le_average
+    (a := a) (m := m) (k := k) (r := r) ρ ν
+  have hred := (ρ.traceOutLastK (a := a) (n := m + r) (k := k)).trace_re_eq_one
+  rw [← hred, rennerTraceOutLastK_eq_haarAverage_rhoU ρ ν hρ]
+  exact hle
+
+/-- Renner's gentle-measurement bridge for the projected Haar family of a
+general symmetric-supported state. Pointwise positivity uses the general
+partial-trace/projector argument rather than a purification. -/
+theorem rennerProjectedFamily_gentle_traceNorm_bound_of_supported [Nonempty a] {m k r : ℕ}
+    (ρ : State (TensorPower a ((m + r) + k))) (ν : PureVector a)
+    (hρsym : ρ.SupportedOnSymmetricSubspace (a := a)) :
     traceNorm
-        ((ψ.state.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
-          ψ.state.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν)
+        ((ρ.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
+          ρ.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν)
       ≤
         3 * traceNorm
           (∫ U : Matrix.unitaryGroup a ℂ,
             ((1 : CMatrix (TensorPower a (m + r))) -
               rennerMIIDProjector (a := a) m r ν U) *
-              ψ.state.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
+              ρ.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
             ∂unitaryHaarMeasure (a := a)) := by
   let A : Matrix.unitaryGroup a ℂ → CMatrix (TensorPower a (m + r)) :=
-    fun U => ψ.state.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
+    fun U => ρ.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
   let P : Matrix.unitaryGroup a ℂ → CMatrix (TensorPower a (m + r)) :=
     fun U => rennerMIIDProjector (a := a) m r ν U
   have hAcont : Continuous A := by
     simpa [A] using
-      rennerRhoUMatrix_continuous (a := a) (n := m + r) (k := k) ψ.state ν
+      rennerRhoUMatrix_continuous (a := a) (n := m + r) (k := k) ρ ν
   have hPcont : Continuous P := by
     simpa [P] using rennerMIIDProjector_continuous (a := a) m r ν
   have hQcont : Continuous fun U : Matrix.unitaryGroup a ℂ =>
@@ -2042,7 +2578,7 @@ theorem rennerProjectedFamily_gentle_traceNorm_bound [Nonempty a] {m k r : ℕ}
   have hApos : ∀ U, (A U).PosSemidef := by
     intro U
     simpa [A] using
-      rennerRhoUMatrix_posSemidef_of_pure (a := a) (n := m + r) (k := k) ψ ν U
+      rennerRhoUMatrix_posSemidef (a := a) (n := m + r) (k := k) ρ ν U
   have hPpos : ∀ U, (P U).PosSemidef := by
     intro U
     simpa [P] using rennerMIIDProjector_posSemidef (a := a) (m := m) (r := r) ν U
@@ -2050,16 +2586,16 @@ theorem rennerProjectedFamily_gentle_traceNorm_bound [Nonempty a] {m k r : ℕ}
     intro U
     simpa [P] using rennerMIIDProjector_idempotent (a := a) (m := m) (r := r) ν U
   have hleft :
-      (ψ.state.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
-          ψ.state.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν =
+      (ρ.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
+          ρ.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν =
         ∫ U : Matrix.unitaryGroup a ℂ, A U - P U * A U * P U
           ∂unitaryHaarMeasure (a := a) := by
     have havg :=
       rennerTraceOutLastK_eq_haarAverage_rhoU
-        (a := a) (n := m + r) (k := k) ψ.state ν hψsym
+        (a := a) (n := m + r) (k := k) ρ ν hρsym
     calc
-      (ψ.state.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
-          ψ.state.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν =
+      (ρ.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
+          ρ.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν =
           (∫ U : Matrix.unitaryGroup a ℂ, A U ∂unitaryHaarMeasure (a := a)) -
             (∫ U : Matrix.unitaryGroup a ℂ, P U * A U * P U
               ∂unitaryHaarMeasure (a := a)) := by
@@ -2070,8 +2606,8 @@ theorem rennerProjectedFamily_gentle_traceNorm_bound [Nonempty a] {m k r : ℕ}
             rw [integral_sub hAInt hPAPInt]
   calc
     traceNorm
-        ((ψ.state.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
-          ψ.state.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν)
+        ((ρ.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
+          ρ.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν)
         =
         traceNorm
           (∫ U : Matrix.unitaryGroup a ℂ, A U - P U * A U * P U
@@ -2088,9 +2624,25 @@ theorem rennerProjectedFamily_gentle_traceNorm_bound [Nonempty a] {m k r : ℕ}
           (∫ U : Matrix.unitaryGroup a ℂ,
             ((1 : CMatrix (TensorPower a (m + r))) -
               rennerMIIDProjector (a := a) m r ν U) *
-              ψ.state.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
+              ρ.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
             ∂unitaryHaarMeasure (a := a)) := by
           rfl
+
+/-- The rank-one source form is a special case of the general-state gentle bound. -/
+theorem rennerProjectedFamily_gentle_traceNorm_bound [Nonempty a] {m k r : ℕ}
+    (ψ : PureVector (TensorPower a ((m + r) + k))) (ν : PureVector a)
+    (hψsym : ψ.state.SupportedOnSymmetricSubspace (a := a)) :
+    traceNorm
+        ((ψ.state.traceOutLastK (a := a) (n := m + r) (k := k)).matrix -
+          ψ.state.rennerProjectedRhoUAverageMatrix (a := a) (m := m) (k := k) (r := r) ν)
+      ≤
+        3 * traceNorm
+          (∫ U : Matrix.unitaryGroup a ℂ,
+            ((1 : CMatrix (TensorPower a (m + r))) -
+              rennerMIIDProjector (a := a) m r ν U) *
+              ψ.state.rennerRhoUMatrix (a := a) (n := m + r) (k := k) ν U
+            ∂unitaryHaarMeasure (a := a)) := by
+  exact rennerProjectedFamily_gentle_traceNorm_bound_of_supported ψ.state ν hψsym
 
 end State
 

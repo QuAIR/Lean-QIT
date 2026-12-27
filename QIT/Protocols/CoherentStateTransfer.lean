@@ -7,6 +7,7 @@ Authors: QuAIR Team
 module
 
 public import QIT.Protocols.FQSW.Core
+public import QIT.Protocols.CoherentStateTransfer.OneShot
 
 /-!
 # Coherent state transfer
@@ -14,8 +15,10 @@ public import QIT.Protocols.FQSW.Core
 The fully quantum Slepian--Wolf protocol transfers Alice's share coherently at
 quantum communication rate `(1/2) I(A;R)` while generating entanglement.  This
 is distinct from standard LOCC state merging, whose net entanglement cost is
-`H(A|B)`.  The operational protocol below is exactly the concrete FQSW block
-protocol; no second output/target skeleton is introduced.
+`H(A|B)`.  The asymptotic protocol below is exactly the concrete FQSW block
+protocol.  The one-shot coherent merging protocol of the quantum resource
+treatment, with its own isometries and its purified-distance error, is proved
+in the leaf module `QIT.Protocols.CoherentStateTransfer.OneShot`.
 
 Source: ADHW `fqsw.tex:352-372,467-515` and Wilde's coherent state-transfer
 presentation `qit-notes.tex:37311-37435`.

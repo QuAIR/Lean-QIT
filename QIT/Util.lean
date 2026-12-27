@@ -11,6 +11,7 @@ public import QIT.Util.Matrix.PosSqrt
 public import QIT.Util.Matrix.JointDiagonalization
 public import QIT.Util.Matrix.KroneckerNorm
 public import QIT.Util.Matrix.MarginalOrder
+public import QIT.Util.Matrix.SpectralProjector
 public import QIT.Util.Matrix.SpectralSupport
 public import QIT.Util.Matrix.FilteredMarginal
 public import QIT.Util.BlockMatrix

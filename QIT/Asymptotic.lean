@@ -12,11 +12,14 @@ public import QIT.Asymptotic.ConditionalTypicality
 public import QIT.Asymptotic.AEP
 public import QIT.Asymptotic.FixedSmoothMinEntropy
 public import QIT.Asymptotic.FixedEpsilonAEP
+public import QIT.Asymptotic.FiniteEntropyBounds
+public import QIT.Asymptotic.MaxInformationAEP
 
 /-!
 # Asymptotic information
 
-Top-level import facade for typicality, AEP, and fixed smooth min-entropy tools.
+Top-level import facade for typicality, AEP, fixed smooth min-entropy tools,
+and the finite-block max-information bounds.
 -/
 
 @[expose] public section

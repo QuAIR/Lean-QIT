@@ -54,9 +54,6 @@ protected theorem nonempty [Nonempty a] :
 
 end TensorPower
 
-instance tensorPowerNonempty [Nonempty a] (n : ℕ) : Nonempty (TensorPower a n) :=
-  TensorPower.nonempty (a := a) n
-
 namespace TensorPowerProfile
 
 /-- A nonempty base alphabet gives at least one realized tensor-power profile. -/
@@ -236,6 +233,147 @@ theorem kronecker_one_symmetricProjection_mul_reindexed_symmetricProjection
         (a := a) n k hf) x
   simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, f] using hvec
 
+/-- Embed a permutation of the first `n` tensor positions into a permutation of
+`Fin (n+k)` that fixes the last `k` positions. -/
+def finLeftPerm (n k : ℕ) (σ : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + k)) :=
+  ((finSumFinEquiv (m := n) (n := k)).symm.trans
+    (Equiv.sumCongr σ (Equiv.refl (Fin k)))).trans
+      (finSumFinEquiv (m := n) (n := k))
+
+@[simp]
+theorem finLeftPerm_castAdd (n k : ℕ) (σ : Equiv.Perm (Fin n)) (i : Fin n) :
+    finLeftPerm n k σ (Fin.castAdd k i) = Fin.castAdd k (σ i) := by
+  simp [finLeftPerm, finSumFinEquiv_apply_left]
+
+@[simp]
+theorem finLeftPerm_natAdd (n k : ℕ) (σ : Equiv.Perm (Fin n)) (j : Fin k) :
+    finLeftPerm n k σ (Fin.natAdd n j) = Fin.natAdd n j := by
+  simp [finLeftPerm, finSumFinEquiv_apply_right]
+
+@[simp]
+theorem finLeftPerm_symm_castAdd (n k : ℕ) (σ : Equiv.Perm (Fin n)) (i : Fin n) :
+    (finLeftPerm n k σ).symm (Fin.castAdd k i) = Fin.castAdd k (σ.symm i) := by
+  apply (finLeftPerm n k σ).injective
+  simp
+
+@[simp]
+theorem finLeftPerm_symm_natAdd (n k : ℕ) (σ : Equiv.Perm (Fin n)) (j : Fin k) :
+    (finLeftPerm n k σ).symm (Fin.natAdd n j) = Fin.natAdd n j := by
+  apply (finLeftPerm n k σ).injective
+  simp
+
+/-- Under the `n|k` split, a permutation embedded in the first `n` positions
+acts only on the retained/left tensor factor. -/
+theorem tensorPowerTakeDropEquiv_permEquiv_left (n k : ℕ)
+    (σ : Equiv.Perm (Fin n)) (x : TensorPower a (n + k)) :
+    tensorPowerTakeDropEquiv a n k
+        (permEquiv (a := a) (n + k) (finLeftPerm n k σ) x) =
+      (permEquiv (a := a) n σ ((tensorPowerTakeDropEquiv a n k x).1),
+        (tensorPowerTakeDropEquiv a n k x).2) := by
+  apply Prod.ext
+  · apply (tensorPowerEquiv (a := a) n).injective
+    funext i
+    rw [tensorPowerTakeDropEquiv_fst_apply]
+    rw [tensorPowerEquiv_permEquiv]
+    dsimp only
+    rw [tensorPowerEquiv_permEquiv]
+    dsimp only
+    rw [tensorPowerTakeDropEquiv_fst_apply]
+    simp
+  · apply (tensorPowerEquiv (a := a) k).injective
+    funext j
+    rw [tensorPowerTakeDropEquiv_snd_apply]
+    rw [tensorPowerEquiv_permEquiv]
+    simp [tensorPowerTakeDropEquiv_snd_apply]
+
+theorem tensorPowerTakeDropEquiv_symm_prod_permEquiv_left (n k : ℕ)
+    (σ : Equiv.Perm (Fin n)) (x : TensorPower a n) (y : TensorPower a k) :
+    (tensorPowerTakeDropEquiv a n k).symm
+        (permEquiv (a := a) n σ x, y) =
+      permEquiv (a := a) (n + k) (finLeftPerm n k σ)
+        ((tensorPowerTakeDropEquiv a n k).symm (x, y)) := by
+  apply (tensorPowerTakeDropEquiv a n k).injective
+  simp [tensorPowerTakeDropEquiv_permEquiv_left]
+
+/-- A globally symmetric vector remains symmetric in the retained block after
+the `n|k` split and after fixing the dropped block. -/
+theorem leftBlock_mem_symmetric_of_global_mem_symmetric (n k : ℕ)
+    {f : TensorPower a (n + k) → ℂ}
+    (hf : f ∈ symmetricSubspace (a := a) (n + k))
+    (y : TensorPower a k) :
+    (fun x : TensorPower a n =>
+      f ((tensorPowerTakeDropEquiv a n k).symm (x, y))) ∈
+        symmetricSubspace (a := a) n := by
+  rw [mem_symmetric]
+  intro σ
+  ext x
+  have hglobal := congrFun (hf (finLeftPerm n k σ))
+    ((tensorPowerTakeDropEquiv a n k).symm (x, y))
+  simpa [Function.comp_apply,
+    tensorPowerTakeDropEquiv_symm_prod_permEquiv_left] using hglobal
+
+private theorem kronecker_mul_one_mulVec_apply {α β : Type*}
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    (P : CMatrix α) (φ : Prod α β → ℂ) (x : Prod α β) :
+    (Matrix.kronecker P (1 : CMatrix β)).mulVec φ x =
+      P.mulVec (fun z : α => φ (z, x.2)) x.1 := by
+  simp only [Matrix.mulVec, dotProduct, Matrix.kronecker, Matrix.kroneckerMap_apply]
+  rw [Fintype.sum_prod_type]
+  simp [Matrix.one_apply]
+
+/-- Matrix-vector form of retained-block symmetry: after splitting `n+k`
+factors into `n|k`, the left symmetric projector fixes every globally
+symmetric vector. -/
+theorem kronecker_symmetricProjection_one_mulVec_split_of_global_mem_symmetric
+    (n k : ℕ) {f : TensorPower a (n + k) → ℂ}
+    (hf : f ∈ symmetricSubspace (a := a) (n + k)) :
+    (Matrix.kronecker (symmetricProjectionMatrix (a := a) n)
+        (1 : CMatrix (TensorPower a k))).mulVec
+      (fun x : Prod (TensorPower a n) (TensorPower a k) =>
+        f ((tensorPowerTakeDropEquiv a n k).symm x)) =
+      (fun x : Prod (TensorPower a n) (TensorPower a k) =>
+        f ((tensorPowerTakeDropEquiv a n k).symm x)) := by
+  ext x
+  have hleft :=
+    (mem_symmetric_iff_symmetricProjectionMatrix_mulVec_eq_self
+      (a := a) n
+      (fun z : TensorPower a n =>
+        f ((tensorPowerTakeDropEquiv a n k).symm (z, x.2)))).mp
+      (leftBlock_mem_symmetric_of_global_mem_symmetric (a := a) n k hf x.2)
+  have happ := congrFun hleft x.1
+  rw [kronecker_mul_one_mulVec_apply]
+  exact happ
+
+/-- The retained-block symmetric projector absorbs the globally symmetric
+projector after the `n|k` reindexing. -/
+theorem kronecker_symmetricProjection_one_mul_reindexed_symmetricProjection
+    (n k : ℕ) :
+    Matrix.kronecker (symmetricProjectionMatrix (a := a) n)
+        (1 : CMatrix (TensorPower a k)) *
+      (symmetricProjectionMatrix (a := a) (n + k)).submatrix
+        (tensorPowerTakeDropEquiv a n k).symm
+        (tensorPowerTakeDropEquiv a n k).symm =
+      (symmetricProjectionMatrix (a := a) (n + k)).submatrix
+        (tensorPowerTakeDropEquiv a n k).symm
+        (tensorPowerTakeDropEquiv a n k).symm := by
+  ext x y
+  let f : TensorPower a (n + k) → ℂ :=
+    fun z => symmetricProjectionMatrix (a := a) (n + k) z
+      ((tensorPowerTakeDropEquiv a n k).symm y)
+  have hf : f ∈ symmetricSubspace (a := a) (n + k) := by
+    change (fun z => symmetricProjection (a := a) (n + k)
+      (tensorPowerBasisDelta (a := a)
+        ((tensorPowerTakeDropEquiv a n k).symm y)) z) ∈
+        symmetricSubspace (a := a) (n + k)
+    exact symmetricProjection_mem (a := a) (n + k)
+      (tensorPowerBasisDelta (a := a)
+        ((tensorPowerTakeDropEquiv a n k).symm y))
+  have hvec :=
+    congrFun
+      (kronecker_symmetricProjection_one_mulVec_split_of_global_mem_symmetric
+        (a := a) n k hf) x
+  simpa [Matrix.mul_apply, Matrix.mulVec, dotProduct, f] using hvec
+
 /-- Splitting a tensor power at `m|0` leaves the retained component unchanged,
 up to the definitional `m+0` reindexing. -/
 theorem tensorPowerTakeDropEquiv_zero_fst (m : ℕ)
@@ -337,6 +475,27 @@ def IsRennerMIIDIn {m r : ℕ} (ψ : PureVector (TensorPower a (m + r)))
       (((ν.tensorPower m).prod η).reindex
         (tensorPowerTakeDropEquiv a m r).symm).state.reindex
           (permEquiv (a := a) (m + r) σ).symm
+
+/-- Tensor-factor permutations preserve the Renner m-IID pure-vector family.
+The permutation witnesses compose in the same order as the `MulAction`. -/
+theorem isRennerMIIDIn_reindex_perm {m r : ℕ}
+    {ψ : PureVector (TensorPower a (m + r))} {ν : PureVector a}
+    (τ : Equiv.Perm (Fin (m + r)))
+    (hψ : ψ.IsRennerMIIDIn (a := a) (m := m) (r := r) ν) :
+    (ψ.reindex (permEquiv (a := a) (m + r) τ).symm).IsRennerMIIDIn
+      (a := a) (m := m) (r := r) ν := by
+  rcases hψ with ⟨σ, η, hstate⟩
+  refine ⟨σ * τ, η, ?_⟩
+  rw [PureVector.reindex_state, hstate]
+  apply State.ext
+  ext x y
+  simp only [State.reindex_matrix, Matrix.submatrix_apply, Equiv.symm_symm]
+  rw [show permEquiv (a := a) (m + r) (σ * τ) x =
+    permEquiv (a := a) (m + r) σ (permEquiv (a := a) (m + r) τ x) from
+      mul_smul σ τ x]
+  rw [show permEquiv (a := a) (m + r) (σ * τ) y =
+    permEquiv (a := a) (m + r) σ (permEquiv (a := a) (m + r) τ y) from
+      mul_smul σ τ y]
 
 /-- The pure IID tensor power is Renner `m`-IID with zero residual part. -/
 theorem tensorPower_isRennerMIIDIn_zero (ν : PureVector a) (m : ℕ) :

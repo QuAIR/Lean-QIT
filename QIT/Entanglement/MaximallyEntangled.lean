@@ -62,6 +62,13 @@ theorem maximallyEntangled_isMaximallyEntangled (pairing : a ≃ b) :
     (maximallyEntangled pairing).IsMaximallyEntangled :=
   (maximallyEntangled_hasMaximallyMixedMarginals pairing).isMaximallyEntangled
 
+/-- The embedded maximally entangled vector is maximally entangled even when
+the second local system is strictly larger. -/
+theorem maximallyEntangledOfEmbedding_isMaximallyEntangled (f : a → b)
+    (hf : Function.Injective f) :
+    (maximallyEntangledOfEmbedding f hf).IsMaximallyEntangled :=
+  Or.inl ⟨Fintype.card_le_of_injective f hf, maximallyEntangledOfEmbedding_marginalA f hf⟩
+
 end PureVector
 
 end

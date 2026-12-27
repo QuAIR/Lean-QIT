@@ -621,6 +621,28 @@ theorem dropHatExtension_eq (ρ : SubnormalizedState a) :
   simp [dropHatExtension, State.toSubnormalized, MatrixMap.sumInrCompression_apply,
     SubnormalizedState.applyTraceNonincreasingCP]
 
+/-- Relabel a subnormalized state along a finite basis equivalence. -/
+def reindex {α : Type u} {β : Type v}
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    (ρ : SubnormalizedState α) (e : α ≃ β) : SubnormalizedState β where
+  matrix := ρ.matrix.submatrix e.symm e.symm
+  pos := Matrix.PosSemidef.submatrix ρ.pos e.symm
+  trace_le_one := by
+    have htr : (ρ.matrix.submatrix e.symm e.symm).trace = ρ.matrix.trace := by
+      rw [Matrix.trace]
+      apply Fintype.sum_equiv e.symm
+      intro x
+      rfl
+    rw [htr]
+    exact ρ.trace_le_one
+
+@[simp]
+theorem reindex_matrix {α : Type u} {β : Type v}
+    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
+    (ρ : SubnormalizedState α) (e : α ≃ β) :
+    (ρ.reindex e).matrix = ρ.matrix.submatrix e.symm e.symm :=
+  rfl
+
 end SubnormalizedState
 
 end

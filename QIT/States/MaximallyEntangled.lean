@@ -199,6 +199,96 @@ theorem maximallyEntangled_marginalB (pairing : a ≃ b) [Nonempty b] :
       simp [hne]
     · simp
 
+/-- The normalized vector with equal amplitudes on the graph of an injective
+map.  Its Schmidt rank is the cardinality of `a`, and the second factor may be
+strictly larger than the first. -/
+def maximallyEntangledOfEmbedding (f : a → b) (_hf : Function.Injective f) :
+    PureVector (Prod a b) where
+  amp := fun x =>
+    if f x.1 = x.2 then
+      ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹)
+    else
+      0
+  trace_rankOne_eq_one := by
+    rw [rankOneMatrix_trace]
+    have hcard_pos : 0 < (Fintype.card a : ℝ) := by
+      exact_mod_cast Fintype.card_pos_iff.mpr inferInstance
+    have hsqrt_ne : Real.sqrt (Fintype.card a : ℝ) ≠ 0 := by
+      exact ne_of_gt (Real.sqrt_pos.2 hcard_pos)
+    calc
+      (fun x : Prod a b =>
+          (if f x.1 = x.2 then ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹) else 0)) ⬝ᵥ
+          (fun x : Prod a b =>
+            star (if f x.1 = x.2 then
+              ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹) else 0)) =
+          ∑ i : a, ∑ j : b,
+            (if f i = j then
+              (((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹) *
+                (((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹))) else 0) := by
+        simp [dotProduct, Fintype.sum_prod_type]
+      _ = ∑ i : a,
+            (((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹) *
+              (((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹))) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [Finset.sum_eq_single (f i)]
+        · simp
+        · intro j _ hj
+          have hne : f i ≠ j := fun h => hj h.symm
+          simp [hne]
+        · simp
+      _ = (Fintype.card a : ℂ) *
+            (((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹) *
+              (((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹))) := by
+        simp
+      _ = 1 := by
+        have hsqrtC_ne : (Real.sqrt (Fintype.card a : ℝ) : ℂ) ≠ 0 := by
+          exact_mod_cast hsqrt_ne
+        field_simp [hsqrtC_ne]
+        rw [← Complex.ofReal_natCast, ← Complex.ofReal_pow]
+        exact congrArg Complex.ofReal (Real.sq_sqrt hcard_pos.le).symm
+
+theorem maximallyEntangledOfEmbedding_amp (f : a → b) (hf : Function.Injective f)
+    (x : Prod a b) :
+    (maximallyEntangledOfEmbedding f hf).amp x =
+      if f x.1 = x.2 then
+        ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹)
+      else 0 :=
+  rfl
+
+/-- The first marginal of the embedded maximally entangled vector is maximally
+mixed. -/
+theorem maximallyEntangledOfEmbedding_marginalA (f : a → b) (hf : Function.Injective f) :
+    (maximallyEntangledOfEmbedding f hf).state.marginalA =
+      State.maximallyMixed a := by
+  apply State.ext
+  ext x y
+  have hcard_pos : 0 < (Fintype.card a : ℝ) := by
+    exact_mod_cast Fintype.card_pos_iff.mpr inferInstance
+  have hsqrt_ne : (Real.sqrt (Fintype.card a : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (ne_of_gt (Real.sqrt_pos.2 hcard_pos))
+  have hcoef :
+      ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹ *
+          star ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹)) =
+        (((Fintype.card a : ℝ)⁻¹ : ℝ) : ℂ) := by
+    rw [star_inv₀]
+    simp
+    field_simp [hsqrt_ne]
+    rw [← Complex.ofReal_natCast, ← Complex.ofReal_pow]
+    exact congrArg Complex.ofReal (Real.sq_sqrt hcard_pos.le).symm
+  have hcoef' :
+      ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹ *
+          ((Real.sqrt (Fintype.card a : ℝ) : ℂ)⁻¹)) =
+        (((Fintype.card a : ℝ)⁻¹ : ℝ) : ℂ) := by
+    simpa using hcoef
+  by_cases hxy : x = y
+  · subst y
+    simp [State.marginalA, partialTraceB, PureVector.state,
+      maximallyEntangledOfEmbedding, State.maximallyMixed, hcoef']
+  · have hfyx : f y ≠ f x := fun h => hxy (hf h.symm)
+    simp [State.marginalA, partialTraceB, PureVector.state,
+      maximallyEntangledOfEmbedding, State.maximallyMixed, hxy, hfyx]
+
 end PureVector
 end
 end QIT

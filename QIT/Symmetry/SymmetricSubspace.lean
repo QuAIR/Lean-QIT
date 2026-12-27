@@ -1533,6 +1533,19 @@ private theorem tensorPowerProfileUnitVector_mul_conj {n : ℕ}
     · simp [tensorPowerProfileUnitVector, hx, hy]
   · simp [tensorPowerProfileUnitVector, hx]
 
+/-- Conjugate-first product of normalized profile-vector coordinates. This is
+the entry-level form used when expanding profile-basis matrix coefficients. -/
+theorem tensorPowerProfileUnitVector_star_mul {n : ℕ}
+    (p : TensorPowerProfile a n) (x y : TensorPower a n) :
+    star (tensorPowerProfileUnitVector (a := a) p x) *
+        tensorPowerProfileUnitVector (a := a) p y =
+      if x ∈ tensorPowerProfileClass (a := a) p ∧
+          y ∈ tensorPowerProfileClass (a := a) p then
+        ((tensorPowerProfileClass (a := a) p).card : ℂ)⁻¹
+      else 0 := by
+  rw [mul_comm, tensorPowerProfileUnitVector_mul_conj]
+  simp [and_comm]
+
 /-- The normalized profile indicator has Hilbert norm one. -/
 theorem tensorPowerProfileUnitVector_trace_rankOne_eq_one {n : ℕ}
     (p : TensorPowerProfile a n) :

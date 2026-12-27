@@ -85,6 +85,16 @@ private theorem hermitian_norm_kronecker
         (fun i => (hB.eigenvalues i : ℂ)), ← hnormA, ← hnormB]
       rfl
 
+/-- The L2 operator norm of a Hermitian matrix is the norm of its eigenvalue
+vector. -/
+theorem Matrix.IsHermitian.norm_eq_eigenvalue_norm
+    {m : Type*} [Fintype m] [DecidableEq m]
+    {A : Matrix m m ℂ} (hA : A.IsHermitian) :
+    ‖A‖ = ‖fun i => ((hA.eigenvalues i : ℝ) : ℂ)‖ := by
+  have h := norm_conjStarAlgAut (star hA.eigenvectorUnitary) A
+  rw [hA.conjStarAlgAut_star_eigenvectorUnitary, Matrix.l2_opNorm_diagonal] at h
+  exact h.symm
+
 /-- The L2 operator norm of a Kronecker product is the product of the norms.
 The matrices may be rectangular, with arbitrary finite row and column types;
 no nonempty-index assumption is needed. -/

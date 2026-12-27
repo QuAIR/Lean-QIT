@@ -2548,8 +2548,7 @@ as a hypothesis removes the `hposA` assumption. The full-rank candidate
 restriction is supplied unconditionally by
 `sandwichedRenyiMutualInformationE_eq_iInf_posDef_candidates_highAlpha` above, so
 the only remaining obstruction to a fully unconditional optimized USC theorem is
-candidate-level USC at a singular left marginal; see the bridge-B note in
-`.tmp/2026-07-05-task-A2-report.md`. -/
+candidate-level USC at a singular left marginal. -/
 theorem sandwichedRenyiMutualInformationE_upperSemicontinuousOn_of_posDef_candidate
     {s : Set (State (Prod a b))} {alpha : Real} (halpha : 1 < alpha)
     (hcandUSC :
@@ -2774,8 +2773,7 @@ theorem fullRankApproxMaximallyMixedProductReferenceBothPath_eventually_supports
 
 The high-`α` candidate `σ^s ρ σ^s` involves a negative reference power
 `s = (1 - α) / (2 α) < 0`, which is discontinuous in the matrix argument at any
-singular reference. The cancellation mechanism (validated in
-`.tmp/2026-07-05-task-A2-report.md`, pass 6 / pass 7) is the `g`-continuity
+singular reference. The cancellation mechanism is the `g`-continuity
 trick: replace the reference power by a continuous cutoff `f` that agrees with
 `(·)^s` on the support of the limiting reference, and bound the off-support
 error by a trace term whose vanish is forced by CFC-continuity applied to the

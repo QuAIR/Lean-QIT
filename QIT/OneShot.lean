@@ -18,7 +18,9 @@ public import QIT.OneShot.ConditionalRenyiExtendedDuality
 public import QIT.OneShot.EntropicUncertaintyComparison
 public import QIT.OneShot.EntropicUncertainty
 public import QIT.OneShot.Decoupling
+public import QIT.OneShot.Decoupling.MinEntropy
 public import QIT.OneShot.GentleMeasurement
+public import QIT.OneShot.MaxInformation
 public import QIT.HypothesisTesting.MutualInformation
 public import QIT.HypothesisTesting.ComparatorTest
 public import QIT.HypothesisTesting.DPI

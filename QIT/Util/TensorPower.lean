@@ -472,6 +472,12 @@ theorem matReindex_tensorPowerProdEquiv_tensorPowMatrix
     WireFam.matReindex_trans_apply, matReindex_tensorPowerEquiv_tensorPowMatrix]
   rfl
 
+
+/-- Tensor powers of a nonempty system are nonempty. -/
+instance tensorPowerNonempty [Nonempty a] (n : ℕ) :
+    Nonempty (TensorPower a n) :=
+  tensorPower_nonempty_of_nonempty n
+
 end TensorPower
 
 end

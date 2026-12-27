@@ -135,6 +135,39 @@ theorem log2_two_div {x : ℝ} (hx : 0 < x) : log2 (2 / x) = 1 - log2 x := by
     log2_two, log2_one_div]
   rfl
 
+/-- The binary logarithm of a natural power of two. -/
+theorem log2_two_pow_nat (n : ℕ) : log2 ((2 ^ n : ℕ) : ℝ) = (n : ℝ) := by
+  rw [Nat.cast_pow, Nat.cast_ofNat, ← Real.rpow_natCast]
+  simpa using log2_two_rpow (n : ℝ)
+
+/-- Doubling a logarithmic error term squares its argument. -/
+theorem two_mul_log2_one_div {ε : ℝ} (hε : 0 < ε) : 2 * log2 (1 / ε) = log2 (1 / ε ^ 2) := by
+  rw [two_mul, ← log2_mul (one_div_ne_zero hε.ne') (one_div_ne_zero hε.ne')]
+  congr 1
+  field_simp
+
+/-- A doubled logarithmic error term is nonnegative when the error is at most
+one. -/
+theorem two_mul_log2_one_div_nonneg {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    0 ≤ 2 * log2 (1 / ε) := by
+  have h1 : (1 : ℝ) ≤ 1 / ε := by
+    rw [le_div_iff₀ hε0]
+    simpa using hε1
+  have h2 : log2 1 ≤ log2 (1 / ε) := log2_mono_of_pos (by norm_num) h1
+  rw [log2_one] at h2
+  linarith
+
+/-- A positive natural number is at most two to the ceiling of its binary
+logarithm. -/
+theorem le_two_pow_ceil_log2 (k : ℕ) (hk : 0 < k) :
+    k ≤ 2 ^ Nat.ceil (log2 (k : ℝ)) := by
+  have hk' : (0 : ℝ) < (k : ℝ) := by
+    exact_mod_cast hk
+  have h : (k : ℝ) ≤ ((2 : ℝ) ^ (Nat.ceil (log2 (k : ℝ)) : ℝ)) :=
+    (log2_le_iff_le_two_rpow hk').mp (Nat.le_ceil _)
+  rw [Real.rpow_natCast] at h
+  exact_mod_cast h
+
 /-- The logarithm of a natural-power factor times a base-two real power.
 This is the algebraic conversion for the polynomial approximation constant
 [BeigiTomamichel2026BlowingUp, strong_converse_blowing_up.tex:522-530]. -/

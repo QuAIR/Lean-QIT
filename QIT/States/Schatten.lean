@@ -331,6 +331,34 @@ theorem Supports.trans {M N P : CMatrix a}
   intro v hv
   exact hMN v (hNP v hv)
 
+omit [DecidableEq a] in
+/-- If a positive semidefinite matrix is bounded by a positive multiple of
+another positive semidefinite matrix, then it is supported by it. -/
+theorem Supports.of_le_smul {M N : CMatrix a}
+    (hM : M.PosSemidef) (_hN : N.PosSemidef) {c : ℝ} (_hc : 0 < c)
+    (h : M ≤ (c : ℂ) • N) : Supports M N := by
+  intro v hv
+  have hle : ((c : ℂ) • N - M).PosSemidef := Matrix.le_iff.mp h
+  have hnonnegC := hle.dotProduct_mulVec_nonneg v
+  have hnegC : star v ⬝ᵥ (((c : ℂ) • N - M) *ᵥ v) =
+      -(star v ⬝ᵥ (M *ᵥ v)) := by
+    rw [Matrix.sub_mulVec, Matrix.smul_mulVec, hv, smul_zero, zero_sub]
+    simp
+  rw [hnegC] at hnonnegC
+  have hnegReal : 0 ≤ (-(star v ⬝ᵥ (M *ᵥ v))).re :=
+    (Complex.nonneg_iff.mp hnonnegC).1
+  have hMreal : 0 ≤ (star v ⬝ᵥ (M *ᵥ v)).re :=
+    (Complex.nonneg_iff.mp (hM.dotProduct_mulVec_nonneg v)).1
+  have hnegRe : (-(star v ⬝ᵥ (M *ᵥ v))).re =
+      -(star v ⬝ᵥ (M *ᵥ v)).re := by simp
+  rw [hnegRe] at hnegReal
+  have hzeroRe : (star v ⬝ᵥ (M *ᵥ v)).re = 0 := by linarith
+  have hzero : star v ⬝ᵥ (M *ᵥ v) = 0 := by
+    apply Complex.ext
+    · simpa using hzeroRe
+    · simpa using hM.isHermitian.im_star_dotProduct_mulVec_self v
+  exact (hM.dotProduct_mulVec_zero_iff).mp hzero
+
 /-- A positive-definite right-hand matrix supports every matrix: its kernel is
 zero. -/
 theorem Supports.of_right_posDef (M N : CMatrix a) (hN : N.PosDef) :
@@ -3228,6 +3256,29 @@ theorem supportProjector_supports
   rw [← hPi_spec, ← hN_spec] at hconj
   exact hconj
 
+/-- Support domination is equivalent to being fixed by the spectral support
+projector of the reference. -/
+theorem supports_iff_supportProjector_sandwich {M N : CMatrix a}
+    (hM : M.PosSemidef) (hN : N.PosSemidef) :
+    Matrix.Supports M N ↔
+      (psdInvSqrt N hN.isHermitian * N * psdInvSqrt N hN.isHermitian) * M *
+        (psdInvSqrt N hN.isHermitian * N * psdInvSqrt N hN.isHermitian) = M := by
+  let P : CMatrix a := psdInvSqrt N hN.isHermitian * N * psdInvSqrt N hN.isHermitian
+  constructor
+  · intro h
+    have hfix := supportProjector_fixes_of_supports hM hN h
+    calc P * M * P = (P * M) * P := by rw [Matrix.mul_assoc]
+      _ = M * P := by rw [hfix.1]
+      _ = M := hfix.2
+  · intro h v hv
+    have hPv : Matrix.mulVec P v = 0 := (supportProjector_supports N hN) v hv
+    have hmul := congrArg (fun A : CMatrix a => Matrix.mulVec A v) h.symm
+    calc
+      Matrix.mulVec M v = Matrix.mulVec (P * M * P) v := by simpa [P] using hmul
+      _ = Matrix.mulVec P (Matrix.mulVec M (Matrix.mulVec P v)) := by
+        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+      _ = 0 := by simp [hPv]
+
 /-- The positive spectral support indices of a PSD matrix.  Compressing to
 this subtype turns the reference into a positive-definite matrix on its
 support. -/
@@ -3551,6 +3602,66 @@ theorem psdSupportIndex_nonempty_of_trace_one_supports
       _ = M.trace := by simpa using htrace
       _ = 1 := hMtr
   exact zero_ne_one (hzero.symm.trans hone)
+
+/-- For a PSD matrix, the matrix rank equals the number of positive spectral
+support indices. -/
+theorem Matrix.rank_eq_card_psdSupportIndex
+    (M : CMatrix a) (hM : M.PosSemidef) :
+    M.rank = Fintype.card (psdSupportIndex M hM) := by
+  rw [hM.isHermitian.rank_eq_card_non_zero_eigs]
+  refine Fintype.card_congr (Equiv.subtypeEquivRight ?_)
+  intro i
+  exact ⟨fun hne => lt_of_le_of_ne (hM.eigenvalues_nonneg i) (Ne.symm hne),
+    fun hpos => ne_of_gt hpos⟩
+
+/-- A nonzero PSD matrix has a nonempty positive spectral support. -/
+theorem psdSupportIndex_nonempty_of_ne_zero
+    {M : CMatrix a} (hM : M.PosSemidef) (h : M ≠ 0) :
+    Nonempty (psdSupportIndex M hM) := by
+  classical
+  by_contra hne
+  have hzero : hM.isHermitian.eigenvalues = 0 := by
+    funext i
+    by_contra hi
+    exact hne ⟨⟨i, lt_of_le_of_ne (hM.eigenvalues_nonneg i) (Ne.symm hi)⟩⟩
+  exact h (hM.isHermitian.eigenvalues_eq_zero_iff.mp hzero)
+
+/-- The spectral support projector has trace equal to the rank. -/
+theorem psdInvSqrt_support_trace_re_eq_rank
+    (M : CMatrix a) (hM : M.PosSemidef) :
+    (psdInvSqrt M hM.isHermitian * M * psdInvSqrt M hM.isHermitian).trace.re =
+      (Fintype.card (psdSupportIndex M hM) : ℝ) := by
+  classical
+  have htr :
+      (((hM.isHermitian.eigenvectorUnitary : CMatrix a) *
+        Matrix.diagonal (fun i : a =>
+          if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0) *
+        star (hM.isHermitian.eigenvectorUnitary : CMatrix a)).trace).re =
+      ∑ i : a, (if 0 < hM.isHermitian.eigenvalues i then (1 : ℝ) else 0) := by
+    let U : CMatrix a := hM.isHermitian.eigenvectorUnitary
+    let D : CMatrix a := Matrix.diagonal (fun i : a =>
+      if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0)
+    have hUU : star U * U = 1 := by
+      simp [U]
+    have htrace : (U * D * star U).trace = D.trace := by
+      calc (U * D * star U).trace = (star U * (U * D)).trace :=
+            Matrix.trace_mul_comm (U * D) (star U)
+        _ = D.trace := by rw [← Matrix.mul_assoc, hUU, Matrix.one_mul]
+    have hD : D.trace = ∑ i : a,
+        (if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0) := by
+      simp [D, Matrix.trace_diagonal]
+    calc ((U * D * star U).trace).re = (D.trace).re := by rw [htrace]
+      _ = (∑ i : a,
+            (if 0 < hM.isHermitian.eigenvalues i then (1 : ℂ) else 0)).re := by
+            rw [hD]
+      _ = ∑ i : a,
+            (if 0 < hM.isHermitian.eigenvalues i then (1 : ℝ) else 0) := by
+            simp
+  rw [psdInvSqrt_support_eq hM, htr]
+  rw [← Finset.natCast_card_filter
+    (R := ℝ) (fun i : a => 0 < hM.isHermitian.eigenvalues i) Finset.univ]
+  rw [← Fintype.card_subtype]
+  rfl
 
 /-- Compressing a PSD matrix to its own positive spectral support gives the
 diagonal matrix of strictly positive eigenvalues. -/
