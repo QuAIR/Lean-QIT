@@ -1302,7 +1302,7 @@ private theorem coherentLift_row_zero_of_not_copy
           (Psi.amplitudeMatrix i r₁).im *
             (Psi.amplitudeMatrix i r₁).re = 0
       ring
-  exact (CStarRing.mul_star_self_eq_zero_iff _).mp hzprod
+  exact mul_star_self_eq_zero.mp hzprod
 
 private theorem coherentLiftAmplitude_overlap
     {r : Type*} [Fintype r] [DecidableEq r]
@@ -1408,8 +1408,7 @@ private theorem coherentMaxPure_amp_X
   · by_cases hj : j.1.2 = k.2.1 ∧ k.2.2 = j.2.1
     · exact (hij (hi.1.trans hj.1.symm)).elim
     · rw [ite_eq_left hi, ite_eq_right hj]
-      simp
-  · rw [ite_eq_right hi]
+  · simp [hi]
 
 private theorem coherentMaxPure_amp_Y
     {c : Type*} [Fintype c] [DecidableEq c]
@@ -1433,8 +1432,7 @@ private theorem coherentMaxPure_amp_Y
   · by_cases hj : j.1.2 = k.2.1 ∧ k.2.2 = j.2.1
     · exact (hij (hi.2.symm.trans hj.2)).elim
     · rw [ite_eq_left hi, ite_eq_right hj]
-      simp
-  · rw [ite_eq_right hi]
+  · simp [hi]
 
 private theorem coherentMaxPure_acMarginal
     {c : Type*} [Fintype c] [DecidableEq c]
@@ -3973,21 +3971,6 @@ private theorem smoothClassical_conditioningIsometryCompressed_apply_matrix
       Matrix.one_apply, Fintype.sum_prod_type, mul_comm,
       mul_left_comm, Finset.sum_ite_eq',
       ReferenceIsometry.rightBlock]
-    have hsum (x : bPlus) :
-        (∑ x₁ : a, ∑ x₂ : bPlus,
-          τPlus.matrix (x₁, x₂) (j.1, x) *
-            (V.matrix x j.2 *
-              (starRingEnd ℂ) (if x₁ = i.1 then V.matrix x₂ i.2 else 0))) =
-          ∑ x₂ : bPlus, τPlus.matrix (i.1, x₂) (j.1, x) *
-            (V.matrix x j.2 * (starRingEnd ℂ) (V.matrix x₂ i.2)) := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [Finset.sum_eq_single_of_mem i.1 (Finset.mem_univ _)]
-      · simp
-      · intro x _ hx
-        simp [hx]
-    simp_rw [hsum]
   rw [hcompress]
   rw [ReferenceIsometry.applyMatrixRight_eq_kron_conj (a := a) V]
   change K * (Matrix.conjTranspose K * τPlus.matrix * K) *

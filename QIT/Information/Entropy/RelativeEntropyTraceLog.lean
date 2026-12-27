@@ -309,7 +309,7 @@ theorem relativeEntropyPSDReferenceTraceLogFinite_eq_posDef_formula
         ((rho.matrix *
           cfc (fun x : Real => if x = 0 then 0 else Real.log x) sigma).trace).re := by
     simpa [_root_.QIT.psdSupportCompressedState] using hTrace
-  rw [relativeEntropyPSDReferenceTraceLogFinite]
+  dsimp only [relativeEntropyPSDReferenceTraceLogFinite]
   rw [hEntropy, hTrace', hLog]
 
 /-- Multiplying a positive-definite reference by a positive scalar shifts

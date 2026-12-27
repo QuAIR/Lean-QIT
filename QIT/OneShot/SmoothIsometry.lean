@@ -662,21 +662,6 @@ private theorem conditioningIsometryCompressed_apply_matrix
       Matrix.one_apply, Fintype.sum_prod_type, mul_comm,
       mul_left_comm, Finset.sum_ite_eq',
       ReferenceIsometry.rightBlock]
-    have hsum (x : bPlus) :
-        (∑ x₁ : a, ∑ x₂ : bPlus,
-          τPlus.matrix (x₁, x₂) (j.1, x) *
-            (V.matrix x j.2 *
-              (starRingEnd ℂ) (if x₁ = i.1 then V.matrix x₂ i.2 else 0))) =
-          ∑ x₂ : bPlus, τPlus.matrix (i.1, x₂) (j.1, x) *
-            (V.matrix x j.2 * (starRingEnd ℂ) (V.matrix x₂ i.2)) := by
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [Finset.sum_eq_single_of_mem i.1 (Finset.mem_univ _)]
-      · simp
-      · intro x _ hx
-        simp [hx]
-    simp_rw [hsum]
   rw [hcompress]
   rw [ReferenceIsometry.applyMatrixRight_eq_kron_conj (a := a) V]
   change K * (Matrix.conjTranspose K * τPlus.matrix * K) *
@@ -738,18 +723,6 @@ private theorem sourceIsometryCompressed_apply_matrix
       Matrix.one_apply, Fintype.sum_prod_type, mul_comm,
       mul_left_comm, Finset.sum_ite_eq',
       ReferenceIsometry.targetBlock]
-    have hsum (x x₁ : aPlus) :
-        (∑ x₂ : b,
-          τPlus.matrix (x₁, x₂) (x, j.2) *
-            (U.matrix x j.1 *
-              (starRingEnd ℂ) (if x₂ = i.2 then U.matrix x₁ i.1 else 0))) =
-          τPlus.matrix (x₁, i.2) (x, j.2) *
-            (U.matrix x j.1 * (starRingEnd ℂ) (U.matrix x₁ i.1)) := by
-      rw [Finset.sum_eq_single_of_mem i.2 (Finset.mem_univ _)]
-      · simp
-      · intro y _ hy
-        simp [hy]
-    simp_rw [hsum]
   rw [hcompress]
   rw [ReferenceIsometry.applyMatrix_eq_kron_conj (a := b) U]
   change K * (Matrix.conjTranspose K * τPlus.matrix * K) *

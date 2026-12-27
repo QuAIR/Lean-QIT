@@ -80,10 +80,11 @@ theorem sq_le_self_of_posSemidef_le_one {P : CMatrix a} (hP : P.PosSemidef) (hPl
     (cMatrix_norm_le_iff_le_smul_one P hP 1 zero_le_one).mpr (by simpa using hPle)
   exact CStarAlgebra.mul_self_le_of_nonneg_of_norm_le_one hP.nonneg hnorm
 
-omit [DecidableEq a] [DecidableEq b] in
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 /-- Tensoring a Loewner inequality `X ≤ Y` on the left by a positive
 semidefinite matrix `Z` preserves the inequality. -/
-theorem kronecker_mono_left {X Y : CMatrix a} {Z : CMatrix b} (hXY : X ≤ Y)
+theorem kronecker_mono_left [Fintype a] [Fintype b]
+    {X Y : CMatrix a} {Z : CMatrix b} (hXY : X ≤ Y)
     (hZ : Z.PosSemidef) : Matrix.kronecker X Z ≤ Matrix.kronecker Y Z := by
   rw [Matrix.le_iff] at hXY ⊢
   have hkron : Matrix.kronecker Y Z - Matrix.kronecker X Z = Matrix.kronecker (Y - X) Z := by
@@ -1793,11 +1794,7 @@ private theorem kronecker_smul_mono_left {X Y : CMatrix a} {Z : CMatrix b} (hXY 
     (c : ℂ) • Matrix.kronecker X Z ≤ (c : ℂ) • Matrix.kronecker Y Z := by
   rw [Matrix.le_iff, ← smul_sub]
   refine Matrix.PosSemidef.smul ?_ (by exact_mod_cast hc)
-  have hdiff : Matrix.kronecker Y Z - Matrix.kronecker X Z = Matrix.kronecker (Y - X) Z := by
-    ext ⟨i, j⟩ ⟨i', j'⟩
-    simp [Matrix.kronecker, Matrix.sub_apply, sub_mul]
-  rw [hdiff]
-  exact (Matrix.le_iff.mp hXY).kronecker hZ
+  exact Matrix.le_iff.mp (kronecker_mono_left hXY hZ)
 
 /-- A-local filtering does not decrease the conditional min-entropy. -/
 theorem conditionalMinEntropy_le_pinch_kronecker_one (ρ : SubnormalizedState (Prod a b)) (PA : CMatrix a) (hPA : PA.PosSemidef) (hPAle : PA ≤ 1) : ρ.conditionalMinEntropy ≤ (ρ.pinch (Matrix.kronecker PA (1 : CMatrix b)) (hPA.kronecker Matrix.PosSemidef.one) (by simpa [Matrix.one_kronecker_one] using kronecker_mono_left hPAle Matrix.PosSemidef.one)).conditionalMinEntropy := by
@@ -1891,7 +1888,7 @@ theorem conditionalMinEntropy_le_pinch_kronecker_one (ρ : SubnormalizedState (P
 
 namespace SubnormalizedState
 
-omit [DecidableEq a] [DecidableEq b] in
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 /-- Tensoring a Loewner inequality `X ≤ Y` on the right by a positive
 semidefinite matrix `Z` preserves the inequality. -/
 private theorem kronecker_mono_right {X Y : CMatrix b} {Z : CMatrix a} (hXY : X ≤ Y)
@@ -2155,7 +2152,7 @@ private theorem trace_sub_mul_effect_re_le_purifiedDistance
         Matrix.fromBlocks 0 0 0 (positiveSpectralProjector (ρ.matrix - σ.matrix) hdiff)).trace.re =
       ((ρ.matrix - σ.matrix) * positiveSpectralProjector (ρ.matrix - σ.matrix) hdiff).trace.re := by
     rw [hHatDiff, Matrix.fromBlocks_multiply]
-    simp [Matrix.trace_fromBlocks_diagonal]
+    simp
   have h2 : ((ρ.matrix - σ.matrix)⁺).trace.re ≤
       ρ.hatExtension.normalizedTraceDistance σ.hatExtension := by
     rw [← hScore, ← hScoreLift]

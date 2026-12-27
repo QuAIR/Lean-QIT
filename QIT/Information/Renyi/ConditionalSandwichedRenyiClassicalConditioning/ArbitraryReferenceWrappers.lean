@@ -1667,7 +1667,7 @@ theorem conditionalSandwichedRenyiUp_classicalConditioning_exact
           ring
       have := hlog2.const_mul (1 / (1 - α))
       convert this using 1
-      all_goals ring
+      ring_nf
     have htargetH : x < (α / (1 - α)) * log2 (∑ y, rweight y) := by
       unfold rweight sandwichedScalarOptimizerWeight p h
       exact hc_formula'

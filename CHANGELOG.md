@@ -4,6 +4,8 @@ This file records notable changes to the public Lean-QIT package.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
 ### Added
 
 - Finite-dimensional quantum reverse Shannon theorem with a concrete
@@ -16,14 +18,24 @@ This file records notable changes to the public Lean-QIT package.
   Fixed-reference smoothing costs one error radius. Unrestricted smoothing
   costs two radii. The corresponding finite-block simulation bound has a
   constant overhead of eight classical bits after teleportation.
+- The theorem catalog now includes 24 reviewed statements covering the
+  reverse Shannon theorem and its supporting results.
+- Conditional quantum capacity results for fully quantum blowing-up,
+  polynomial projector approximation and the exponential strong converse.
+  The Lean signatures state the required external hypotheses.
+
+### Changed
+
+- Pinned Lean and mathlib to `v4.37.1`.
 
 ### Deferred
 
 - The unrestricted single-radius one-shot estimate remains open. The
   finite-block bound and asymptotic capacity equality both follow from
   the unrestricted two-radius construction.
-- The new theorem catalog entries await independent statement review before
-  publication.
+- Proofs of the external one-shot achievability, scalar NOR approximation
+  and weak converse hypotheses remain open in this library, as does the
+  Lloyd-Shor-Devetak capacity identification.
 
 ## [0.2.0] - 2026-10-22
 
@@ -84,6 +96,7 @@ This file records notable changes to the public Lean-QIT package.
 - Only catalog entries whose release evidence is complete are presented as proved public
   theorem claims.
 
-[Unreleased]: https://github.com/QuAIR/Lean-QIT/compare/v0.2.0...main
+[Unreleased]: https://github.com/QuAIR/Lean-QIT/compare/v0.3.0...main
+[0.3.0]: https://github.com/QuAIR/Lean-QIT/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/QuAIR/Lean-QIT/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/QuAIR/Lean-QIT/releases/tag/v0.1.0

@@ -599,8 +599,6 @@ theorem fixedPetzSmoothMinWitnessHatAmplitudeMatrix_overlap_trace
   unfold fixedPetzSmoothMinWitnessHatAmplitudeMatrix
   rw [Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
   simp
-  rw [Matrix.trace_fromBlocks_diagonal]
-  simp
   calc
     (Matrix.conjTranspose ρ.sqrtMatrix * (G * ρ.sqrtMatrix)).trace =
         (ρ.sqrtMatrix * (G * ρ.sqrtMatrix)).trace := by
@@ -1514,8 +1512,6 @@ theorem fixedPetzThresholdHatCompressedAmplitudeMatrix_overlap_trace
   rw [toSubnormalized_hatExtension_canonicalPurification_amplitudeMatrix]
   unfold fixedPetzThresholdHatCompressedAmplitudeMatrix
   rw [Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply]
-  simp
-  rw [Matrix.trace_fromBlocks_diagonal]
   simp
   calc
     (Matrix.conjTranspose ρ.sqrtMatrix *

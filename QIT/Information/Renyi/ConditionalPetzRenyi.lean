@@ -41,11 +41,12 @@ namespace State
 /-- The matrix `I_A ⊗ σ_B` is positive semidefinite. -/
 theorem identityTensorStateMatrix_posSemidef_of_state (σ : State b) :
     (identityTensorStateMatrix (a := a) σ).PosSemidef := by
-  change (Matrix.kronecker (1 : CMatrix a) σ.matrix).PosSemidef
-  exact Matrix.PosSemidef.one.kronecker σ.pos
+  exact identityTensorStateMatrix_posSemidef σ
 
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 /-- The matrix `I_A ⊗ σ_B` is positive definite whenever `σ_B` is. -/
 theorem identityTensorStateMatrix_posDef_of_posDef
+    [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
     (σ : State b) (hσ : σ.matrix.PosDef) :
     (identityTensorStateMatrix (a := a) σ).PosDef := by
   change (Matrix.kronecker (1 : CMatrix a) σ.matrix).PosDef

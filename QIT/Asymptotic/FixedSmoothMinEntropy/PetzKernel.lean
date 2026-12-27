@@ -782,7 +782,7 @@ def cMatrixPetzPerspectiveResolventIntegrand
 private theorem cMatrix_rpowIntegrand₁₂_eq_resolvent_affine
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {p r : ℝ} {A : CMatrix ι}
-    (hp : p ∈ Set.Ioo (1 : ℝ) 2) (hr : 0 < r) (hA : A.PosSemidef) :
+    (_hp : p ∈ Set.Ioo (1 : ℝ) 2) (hr : 0 < r) (hA : A.PosSemidef) :
     cfcₙ (Real.rpowIntegrand₁₂ p r) A =
       (r ^ (p - 1)) •
         (r⁻¹ • A + r • (A + r • (1 : CMatrix ι))⁻¹ -
@@ -800,7 +800,7 @@ private theorem cMatrix_rpowIntegrand₁₂_eq_resolvent_affine
     have hx0 := hx_nonneg x hx
     linarith
   have hfcont : ContinuousOn (Real.rpowIntegrand₁₂ p r) (quasispectrum ℝ A) := by
-    exact (Real.continuousOn_rpowIntegrand₁₂_uncurry hp.1
+    exact (Real.continuousOn_rpowIntegrand₁₂_uncurry (p := p)
       (quasispectrum ℝ A) hq_nonneg).uncurry_left r hr
   have halg : algebraMap ℝ (CMatrix ι) r = r • (1 : CMatrix ι) := by
     ext i j

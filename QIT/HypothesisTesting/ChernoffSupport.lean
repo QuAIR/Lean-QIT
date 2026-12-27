@@ -1028,7 +1028,7 @@ theorem empiricalProfileProduct_toReal_eq_exp_sum_log
         _ =
             expTerm z := by
           unfold expTerm
-          rw [← Real.exp_nat_mul]
+          rw [← Real.exp_natCast_mul]
   have hexp :
       Finset.univ.prod expTerm =
         Real.exp
@@ -2462,7 +2462,7 @@ theorem exp_neg_mul_profileEmpirical_relativeEntropyReal_eq_prod
             rw [Real.exp_log hpz_pos]
           _ = expTerm z := by
             unfold expTerm
-            rw [← Real.exp_nat_mul]
+            rw [← Real.exp_natCast_mul]
     have hexp : Finset.univ.prod expTerm = Real.exp L := by
       unfold expTerm L
       rw [Real.exp_sum]

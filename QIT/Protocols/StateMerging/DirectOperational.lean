@@ -279,7 +279,6 @@ private theorem fqswTeleportation_spectators_channel
         · simp [hiE, hjE, hiS, hjS, fqswTeleportationSpectatorOutputEquiv,
             loccReferenceRegroupEquiv, fqswStateMergingAliceOutputEquiv,
             Equiv.prodComm]
-          simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply]
         · simp [hiE, hjE, hiS, hjS, fqswTeleportationSpectatorOutputEquiv,
             loccReferenceRegroupEquiv, fqswStateMergingAliceOutputEquiv,
             Equiv.prodComm]
@@ -451,7 +450,8 @@ private theorem fqswTeleportation_liftedResource_preserves
               apply Finset.sum_congr rfl
               intro full' _
               simp only [teleportationEntanglementResource_state, PureVector.state_matrix,
-                rankOneMatrix_apply, LinearMap.sum_apply, mul_assoc]
+                rankOneMatrix_apply, LinearMap.sum_apply, Matrix.sum_apply,
+                Finset.mul_sum, mul_assoc]
     _ = rho := htele
 
 private def fqswTeleportationCoreToLiftInputEquiv (q : Type x) (e : Type y) (s : Type v) (r : Type w) :

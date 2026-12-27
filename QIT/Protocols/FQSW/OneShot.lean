@@ -34,7 +34,7 @@ noncomputable section
 
 local instance fqswCMatrixContinuousENorm {ι : Type*} [Fintype ι] [DecidableEq ι] :
     ContinuousENorm (CMatrix ι) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 private instance fqswUnitaryHaarMeasure_isMulRightInvariant {ι : Type u}
     [Fintype ι] [DecidableEq ι] [Nonempty ι] :
@@ -1490,7 +1490,7 @@ theorem fqsw_twoCopySideOperator_swap_one_trace
 theorem unitaryGroup_entry_continuous
     {α : Type*} [Fintype α] [DecidableEq α] (i j : α) :
     Continuous fun U : Matrix.unitaryGroup α ℂ => (U : CMatrix α) i j :=
-  (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)
+  (continuous_apply j).comp ((continuous_apply i).comp continuous_subtypeVal)
 
 omit [Nonempty e] in
 /-- The ADHW decoupling marginal `σ^{A₂R}(U)` is continuous as a matrix-valued
@@ -3505,7 +3505,7 @@ theorem adhwFQSWProductDecouplingHilbertSchmidtIntegrandOfSplitUnitary_eq_correl
     Matrix.kronecker (U : CMatrix (Prod q e)) (1 : CMatrix r)
   let Rm : CMatrix (Prod (Prod q e) r) := adhwFQSWARSplitMatrix ψ split
   let Pm : CMatrix (Prod (Prod q e) r) := adhwFQSWARProductSplitMatrix ψ split
-  rw [adhwFQSWProductDecouplingHilbertSchmidtIntegrandOfSplitUnitary]
+  dsimp only [adhwFQSWProductDecouplingHilbertSchmidtIntegrandOfSplitUnitary]
   rw [adhwFQSWSigmaA2RStateOfSplitUnitary_matrix_eq_partialTraceA_applyMatrix_AR_split]
   rw [adhwFQSWProductA2RStateOfSplitUnitary_matrix_eq_partialTraceA_applyMatrix_ARProduct]
   rw [← fqsw_partialTraceA_sub]

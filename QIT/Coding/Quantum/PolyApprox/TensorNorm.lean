@@ -113,7 +113,7 @@ private theorem liftAt_norm_le {n : ℕ} {a : Type u} [Fintype a] [DecidableEq a
   change ‖Matrix.kronecker M (1 : CMatrix (Fin n → a))‖ ≤ ‖M‖
   rw [matrix_l2_opNorm_kronecker]
   simpa using mul_le_mul_of_nonneg_left
-    (IsStarProjection.norm_le (1 : CMatrix (Fin n → a)) (IsStarProjection.one _)) (norm_nonneg M)
+    (IsStarProjection.one (CMatrix (Fin n → a))).norm_le (norm_nonneg M)
 
 /-- Regrouping a single-register Kronecker product gives the Kronecker
 product of the two local lifts. -/
@@ -177,7 +177,7 @@ theorem piNorm_localDefect_le {n : ℕ} (P : CMatrix (b × e))
     piNorm (localDefect P i) ≤
       min ((Fintype.card b : ℝ)^2) ((Fintype.card e : ℝ)^2) := by
   have hproj : IsStarProjection P := ⟨hP2, hP⟩
-  have hn : ‖1 - P‖ ≤ 1 := hproj.one_sub.norm_le _
+  have hn : ‖1 - P‖ ≤ 1 := hproj.one_sub.norm_le
   unfold localDefect
   rw [WireFam.deltaAt_eq_liftAt_one_sub]
   calc
@@ -194,8 +194,8 @@ theorem piNorm_one_le : piNorm (1 : CMatrix (b × e)) ≤ 1 := by
     Matrix.one_kronecker_one
   rw [← h, piNorm_kronecker]
   simpa using mul_le_mul
-    (IsStarProjection.norm_le (1 : CMatrix b) (IsStarProjection.one _))
-    (IsStarProjection.norm_le (1 : CMatrix e) (IsStarProjection.one _)) (norm_nonneg _)
+    (IsStarProjection.one (CMatrix b)).norm_le
+    (IsStarProjection.one (CMatrix e)).norm_le (norm_nonneg _)
     (show (0 : ℝ) ≤ 1 by norm_num)
 
 /-- A product over selected complementary registers costs at most one

@@ -310,7 +310,7 @@ theorem coherentYCMarginal_eq_measure (hP : P.IsRankOne)
     Finset.sum_mul, Finset.mul_sum, mul_assoc, mul_comm]
   by_cases hij : j = i
   · subst j
-    rw [Matrix.sum_apply, Finset.sum_eq_single i]
+    rw [Finset.sum_eq_single i]
     · simp only [Matrix.single_apply, and_self, ite_true]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun (p : a) _ => ?_
@@ -336,7 +336,6 @@ theorem coherentYCMarginal_eq_measure (hP : P.IsRankOne)
     · simp
   · simp only [hij, ite_false, map_zero, mul_zero, Finset.sum_const_zero]
     symm
-    rw [Matrix.sum_apply]
     apply Finset.sum_eq_zero
     intro outcome _
     by_cases hi : outcome = i
@@ -360,14 +359,14 @@ theorem copiedIdentityTensor_apply (σ : CMatrix (Prod y b))
   simp [copiedIdentityTensor, Matrix.reindex_apply, Matrix.submatrix_apply,
     Matrix.kronecker, Matrix.one_apply]
 
-omit [DecidableEq b] in
-theorem copiedIdentityTensor_posSemidef {σ : CMatrix (Prod y b)}
+theorem copiedIdentityTensor_posSemidef {y : Type u} [Fintype y] [DecidableEq y]
+    {b : Type*} [Fintype b] {σ : CMatrix (Prod y b)}
     (hσ : σ.PosSemidef) : (copiedIdentityTensor σ).PosSemidef := by
   simpa [copiedIdentityTensor, Matrix.reindex_apply] using
     (Matrix.PosSemidef.one.kronecker hσ).submatrix (Equiv.prodAssoc y y b)
 
-omit [DecidableEq b] in
-theorem copiedIdentityTensor_posDef {σ : CMatrix (Prod y b)} (hσ : σ.PosDef) :
+theorem copiedIdentityTensor_posDef {y : Type u} [Fintype y] [DecidableEq y]
+    {b : Type*} [Fintype b] {σ : CMatrix (Prod y b)} (hσ : σ.PosDef) :
     (copiedIdentityTensor σ).PosDef := by
   simpa [copiedIdentityTensor, Matrix.reindex_apply] using
     (Matrix.PosDef.one.kronecker hσ).submatrix

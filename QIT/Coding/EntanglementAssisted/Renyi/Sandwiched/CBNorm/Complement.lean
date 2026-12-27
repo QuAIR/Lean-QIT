@@ -266,10 +266,10 @@ theorem partialTraceA_krausStinespringMatrix
       (∑ c, ∑ j, (∑ x, K k c x * X x j) * (starRingEnd ℂ) (K k' c j))
   simp [Finset.sum_mul, mul_assoc]
 
-omit [DecidableEq a] [DecidableEq b] in
+omit [DecidableEq a] [Fintype b] [DecidableEq b] in
 /-- Positive inputs remain positive after the raw Stinespring sandwich
 `X |-> S X S†`. -/
-theorem krausStinespringMatrix_sandwich_posSemidef
+theorem krausStinespringMatrix_sandwich_posSemidef [Fintype b]
     {κ : Type w} [Fintype κ] [DecidableEq κ]
     (K : κ → Matrix b a ℂ) (X : CMatrix a) (hX : X.PosSemidef) :
     (MatrixMap.krausStinespringMatrix K * X *

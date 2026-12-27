@@ -11,6 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.Topology.Instances.EReal.Lemmas
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-!
 # Binary hypothesis test spectral API: classical layer
@@ -1042,7 +1043,7 @@ theorem exists_isMinOn_chernoffPartition_Icc
         Set.univ sStar := by
   have hcont : ContinuousOn (fun s : Set.Icc (0 : ℝ) 1 =>
       M.chernoffPartition s.1) Set.univ :=
-    ((continuous_chernoffPartition M).comp continuous_subtype_val).continuousOn
+    ((continuous_chernoffPartition M).comp continuous_subtypeVal).continuousOn
   obtain ⟨sStar, _hmem, hmin⟩ :=
     isCompact_univ.exists_isMinOn (Set.univ_nonempty) hcont
   exact ⟨sStar, hmin⟩

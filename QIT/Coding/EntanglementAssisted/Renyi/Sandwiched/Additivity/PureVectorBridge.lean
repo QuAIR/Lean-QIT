@@ -1770,31 +1770,30 @@ theorem sandwichedAlpha_fullRank_sion_mutualInformationBracket_EReal
           (sandwichedMutualInformationSionBracketRe rhoA ψ σ.val τ alpha : EReal))
         =
       ⨅ sigma : CMatrix b,
-        ⨅ _hSigma : (State.fullRankDensityMatrixSet b) sigma,
+        ⨅ _hSigma : sigma ∈ State.fullRankDensityMatrixSet b,
           ⨆ τ : State c, F sigma τ.matrix := by
         exact fullRankState_iInf_matrix_eq_fullRankDensityMatrixSet_iInf
           (fun sigma => ⨆ τ : State c, F sigma τ.matrix)
     _ =
       ⨅ sigma : CMatrix b,
-        ⨅ _hSigma : (State.fullRankDensityMatrixSet b) sigma,
+        ⨅ _hSigma : sigma ∈ State.fullRankDensityMatrixSet b,
           ⨆ tau : CMatrix c,
-            ⨆ _hTau : (State.densityMatrixSet c) tau, F sigma tau := by
+            ⨆ _hTau : tau ∈ State.densityMatrixSet c, F sigma tau := by
         simp_rw [state_iSup_matrix_eq_densityMatrixSet_iSup]
-        rfl
     _ =
       ⨆ tau : CMatrix c,
-        ⨆ _hTau : (State.densityMatrixSet c) tau,
+        ⨆ _hTau : tau ∈ State.densityMatrixSet c,
           ⨅ sigma : CMatrix b,
-            ⨅ _hSigma : (State.fullRankDensityMatrixSet b) sigma, F sigma tau := by
+            ⨅ _hSigma : sigma ∈ State.fullRankDensityMatrixSet b, F sigma tau := by
         exact State.fullRankDensityMatrixSet_sion_abcWeightedSidePowerTraceRe_EReal
           (a := a) (b := b) (c := c) hA ψ.state.pos hp.1 (le_of_lt hp.2)
     _ =
       ⨆ τ : State c,
         ⨅ sigma : CMatrix b,
-          ⨅ _hSigma : (State.fullRankDensityMatrixSet b) sigma, F sigma τ.matrix := by
+          ⨅ _hSigma : sigma ∈ State.fullRankDensityMatrixSet b, F sigma τ.matrix := by
         exact (state_iSup_matrix_eq_densityMatrixSet_iSup
           (fun tau => ⨅ sigma : CMatrix b,
-            ⨅ _hSigma : (State.fullRankDensityMatrixSet b) sigma, F sigma tau)).symm
+            ⨅ _hSigma : sigma ∈ State.fullRankDensityMatrixSet b, F sigma tau)).symm
     _ =
       ⨆ τ : State c,
         ⨅ σ : {σ : State b // σ.matrix.PosDef}, F σ.val.matrix τ.matrix := by
@@ -2001,7 +2000,7 @@ theorem sandwichedPolarInputExponent_add
     (1 - alpha) / (2 * alpha) + 1 / 2 = 1 / (2 * alpha) := by
   have halpha_pos : 0 < alpha := lt_trans zero_lt_one halpha
   field_simp [ne_of_gt halpha_pos]
-  all_goals ring
+  ring
 
 /-- The Sion parameter in the source proof is the negative of the high-alpha
 side-information exponent. -/
@@ -2044,7 +2043,7 @@ theorem sandwichedAlternate_reverseHolderExponent
   have halpha_pos : 0 < alpha := lt_trans zero_lt_one halpha
   have hden_ne : 2 * alpha - 1 ≠ 0 := by linarith
   field_simp [ne_of_gt halpha_pos, hden_ne]
-  all_goals ring_nf
+  ring_nf
 
 namespace PureVector
 

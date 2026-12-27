@@ -153,8 +153,8 @@ private theorem cMatrix_trace_mul_effect_abs_sq_le_quadratic
   classical
   let M : CMatrix e := σ⁻¹
   have hM : M.PosDef := by simpa [M] using hσ.inv
-  let : NormedAddCommGroup (CMatrix e) := Matrix.toMatrixNormedAddCommGroup M hM
-  let : InnerProductSpace ℂ (CMatrix e) := Matrix.toMatrixInnerProductSpace M hM.posSemidef
+  let : NormedAddCommGroup (CMatrix e) := Matrix.toMatrixNormedAddCommGroup e M hM
+  let : InnerProductSpace ℂ (CMatrix e) := Matrix.toMatrixInnerProductSpace e M hM.posSemidef
   let x : CMatrix e := R
   let y : CMatrix e := P * σ
   have hcs := norm_inner_le_norm (𝕜 := ℂ) x y

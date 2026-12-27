@@ -122,13 +122,8 @@ theorem singletPureVector_marginalA :
   apply State.ext
   ext i j
   cases i <;> cases j <;>
-  all_goals
     simp [State.marginalA, partialTraceB, singletPureVector, singletAmp,
-      State.maximallyMixed, rankOneMatrix_apply]
-  all_goals
-    try rw [invSqrtTwo_mul_starRingEnd_invSqrtTwo]
-  all_goals
-    norm_num
+      State.maximallyMixed, rankOneMatrix_apply, invSqrtTwo_mul_starRingEnd_invSqrtTwo]
 
 /-- The singlet's Bob marginal is maximally mixed. -/
 theorem singletPureVector_marginalB :
@@ -136,13 +131,8 @@ theorem singletPureVector_marginalB :
   apply State.ext
   ext i j
   cases i <;> cases j <;>
-  all_goals
     simp [State.marginalB, partialTraceA, singletPureVector, singletAmp,
-      State.maximallyMixed, rankOneMatrix_apply]
-  all_goals
-    try rw [invSqrtTwo_mul_starRingEnd_invSqrtTwo]
-  all_goals
-    norm_num
+      State.maximallyMixed, rankOneMatrix_apply, invSqrtTwo_mul_starRingEnd_invSqrtTwo]
 
 /-- The two-qubit singlet is maximally entangled. -/
 theorem singletPureVector_isMaximallyEntangled :

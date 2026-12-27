@@ -1024,15 +1024,6 @@ namespace Classical
 variable {ι : Type u} {b : Type v}
 variable [Fintype ι] [DecidableEq ι] [Fintype b] [DecidableEq b]
 
-omit [DecidableEq b] in
-private theorem blockDiagonal_posSemidef (blocks : ι → CMatrix b)
-    (hblocks : ∀ x, (blocks x).PosSemidef) :
-    (Classical.blockDiagonal blocks).PosSemidef := by
-  classical
-  unfold Classical.blockDiagonal
-  exact Matrix.posSemidef_sum Finset.univ fun x _ =>
-    (posSemidef_single x).kronecker (hblocks x)
-
 omit [Fintype b] [DecidableEq b] in
 private theorem blockDiagonal_sub (blocks blocks' : ι → CMatrix b) :
     Classical.blockDiagonal (fun x => blocks x - blocks' x) =
@@ -1066,26 +1057,8 @@ private theorem cqState_eq_blockDiagonal_cqBlock (E : Ensemble ι b) :
 
 private theorem identityTensorStateMatrix_eq_blockDiagonal (σ : State b) :
     State.identityTensorStateMatrix (a := ι) σ =
-      Classical.blockDiagonal fun _ : ι => σ.matrix := by
-  classical
-  ext xi xj
-  rcases xi with ⟨x, i⟩
-  rcases xj with ⟨x', j⟩
-  by_cases hxx' : x = x'
-  · subst hxx'
-    have hblock :=
-      congrFun (congrFun (Classical.blockDiagonal_block_self
-        (fun _ : ι => σ.matrix) x) i) j
-    simp only [Classical.block] at hblock
-    simpa [State.identityTensorStateMatrix, Matrix.kronecker, Matrix.kroneckerMap_apply]
-      using hblock.symm
-  · simp [Classical.blockDiagonal, State.identityTensorStateMatrix, Matrix.kronecker,
-      Matrix.kroneckerMap_apply, hxx']
-    have hblock :=
-      congrFun (congrFun (Classical.blockDiagonal_block_ne
-        (fun _ : ι => σ.matrix) hxx') i) j
-    simp only [Classical.block] at hblock
-    exact hblock.symm
+      Classical.blockDiagonal fun _ : ι => σ.matrix :=
+  QIT.Classical.identityTensor_eq_blockDiagonal σ.matrix
 
 /-- Weak duality for cq guessing: every dual-feasible matrix upper-bounds every
 POVM guessing score. -/
@@ -1449,7 +1422,7 @@ theorem conditionalMinEntropyFeasible_of_cqBlock_le (E : Ensemble ι b) (σ : St
       _ = Classical.blockDiagonal (fun x => c • σ.matrix - E.cqBlock x) := by
             rw [Classical.blockDiagonal_sub]
   rw [hmatrix]
-  exact Classical.blockDiagonal_posSemidef (fun x => c • σ.matrix - E.cqBlock x) hblocks
+  exact QIT.Classical.blockDiagonal_posSemidef (fun x => c • σ.matrix - E.cqBlock x) hblocks
 
 /-- The state-scaled cq dual constraint implies the conditional-min-entropy
 order constraint. -/
@@ -1503,7 +1476,7 @@ theorem cqDualFeasible_iff_conditionalMinEntropyScaleFeasible
       rw [Classical.identityTensor_eq_blockDiagonal, cqState_eq_blockDiagonal_cqBlock,
         ← Classical.blockDiagonal_sub]
     rw [hmatrix]
-    exact Classical.blockDiagonal_posSemidef _ hblocks
+    exact QIT.Classical.blockDiagonal_posSemidef _ hblocks
   · intro hT
     refine ⟨hT.1, fun x => ?_⟩
     rw [Matrix.le_iff]

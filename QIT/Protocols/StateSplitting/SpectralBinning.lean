@@ -428,9 +428,8 @@ theorem flaggedPinchingChannel_map_apply (X : CMatrix a)
     simp [flaggedPinchingChannel, flaggedPinchingMap, MatrixMap.ofKraus,
       Matrix.sum_apply, Matrix.mul_apply, flaggedBlock, Matrix.conjTranspose_apply,
       hstar, Finset.sum_mul, mul_assoc]
-  · have hji : j ≠ i := Ne.symm hij
-    simp [flaggedPinchingChannel, flaggedPinchingMap, MatrixMap.ofKraus,
-      Matrix.sum_apply, Matrix.mul_apply, flaggedBlock, hij, hji]
+  · simp [flaggedPinchingChannel, flaggedPinchingMap, MatrixMap.ofKraus,
+      Matrix.sum_apply, Matrix.mul_apply, flaggedBlock, hij]
 
 variable {b : Type w} [Fintype b] [DecidableEq b]
 
@@ -438,9 +437,10 @@ variable {b : Type w} [Fintype b] [DecidableEq b]
 def jointEffect (P : ProjectiveMeasurement y a) (i : y) : CMatrix (Prod a b) :=
   Matrix.kronecker (P.effects i) (1 : CMatrix b)
 
-omit [DecidableEq y] in
+omit [DecidableEq y] [Fintype b] [DecidableEq b] in
 /-- Joint projective effects are positive semidefinite. -/
-theorem jointEffect_posSemidef (P : ProjectiveMeasurement y a) (i : y) :
+theorem jointEffect_posSemidef [Fintype b] [DecidableEq b]
+    (P : ProjectiveMeasurement y a) (i : y) :
     (P.jointEffect (b := b) i).PosSemidef :=
   (P.effect_posSemidef i).kronecker Matrix.PosSemidef.one
 

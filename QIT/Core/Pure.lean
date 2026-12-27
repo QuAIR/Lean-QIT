@@ -55,8 +55,9 @@ theorem rankOneMatrix_isHermitian (ψ : a -> ℂ) :
 
 variable [Fintype a]
 
+omit [Fintype a] in
 /-- The rank-one kernel is positive semidefinite. -/
-theorem rankOneMatrix_pos (ψ : a -> ℂ) :
+theorem rankOneMatrix_pos [Fintype a] (ψ : a -> ℂ) :
     (rankOneMatrix ψ).PosSemidef := by
   exact Matrix.posSemidef_vecMulVec_self_star ψ
 

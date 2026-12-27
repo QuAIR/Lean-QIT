@@ -55,7 +55,8 @@ universe u
 variable {b e : Type u} [Fintype b] [Fintype e] [DecidableEq b] [DecidableEq e]
 
 /-- Regroup joint channel-use registers into the receiver/environment bipartition. -/
-def pairReindex (n : ℕ) :
+def pairReindex {b e : Type u} [Fintype b] [Fintype e] [DecidableEq b] [DecidableEq e]
+    (n : ℕ) :
     CMatrix (Fin n → b × e) ≃ₐ[ℂ] CMatrix ((Fin n → b) × (Fin n → e)) :=
   Matrix.reindexAlgEquiv ℂ ℂ (Equiv.arrowProdEquivProdArrow (Fin n) (fun _ => b) (fun _ => e))
 

@@ -670,7 +670,6 @@ private theorem bOE_snoc {m : Nat} {B : Fin (m + 1) → Type u}
     simp
   simp [boundaryOutputEquiv]
   rw [hcore]
-  rfl
 
 /-- The `PUnit` spectator wedge absorbs the last-boundary equivalence: reading
 the inverse image of a bare output tuple with a unit spectator through the

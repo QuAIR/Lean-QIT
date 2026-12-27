@@ -623,7 +623,7 @@ theorem decouplingConjugatedMatrixM_eq_unitaryIsometry_applyMatrix
     Matrix.kronecker, Matrix.kroneckerMap_apply, Matrix.one_apply, Matrix.mul_apply,
     Matrix.conjTranspose_apply, coherentMergingUnitaryIsometry,
     ReferenceUnitary.toReferenceIsometry,
-    conj_ite_zero, eq_comm]
+    eq_comm]
 
 /-- Entry form of the state on `e × r` after Alice's isometry: tracing out the
 transmitted register `q` of the matrix conjugated by `U ⊗ 1`. -/

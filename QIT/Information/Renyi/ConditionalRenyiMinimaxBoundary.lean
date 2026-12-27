@@ -84,28 +84,28 @@ theorem fullRankDensityMatrixSet_sion_abcSidePowerTraceRe_EReal_boundary
     {R : CMatrix (Prod (Prod a b) c)} (hR : R.PosSemidef)
     (hp0 : 0 < p) (hp1 : p <= 1) :
     (⨅ sigma : CMatrix b,
-      ⨅ _hSigma : fullRankDensityMatrixSet b sigma,
+      ⨅ _hSigma : sigma ∈ fullRankDensityMatrixSet b,
         ⨆ tau : CMatrix c,
-          ⨆ _hTau : densityMatrixSet c tau,
+          ⨆ _hTau : tau ∈ densityMatrixSet c,
             (abcSidePowerTraceRe (a := a) R sigma tau p : EReal)) =
       ⨆ tau : CMatrix c,
-        ⨆ _hTau : densityMatrixSet c tau,
+        ⨆ _hTau : tau ∈ densityMatrixSet c,
           ⨅ sigma : CMatrix b,
-            ⨅ _hSigma : fullRankDensityMatrixSet b sigma,
+            ⨅ _hSigma : sigma ∈ fullRankDensityMatrixSet b,
               (abcSidePowerTraceRe (a := a) R sigma tau p : EReal) := by
-  let F : {sigma : CMatrix b // fullRankDensityMatrixSet b sigma} ->
-      {tau : CMatrix c // densityMatrixSet c tau} -> EReal :=
+  let F : {sigma : CMatrix b // sigma ∈ fullRankDensityMatrixSet b} ->
+      {tau : CMatrix c // tau ∈ densityMatrixSet c} -> EReal :=
     fun sigma tau => (abcSidePowerTraceRe (a := a) R sigma.1 tau.1 p : EReal)
   have hnegMem :
       (⨅ tau : CMatrix c,
-        ⨅ _hTau : densityMatrixSet c tau,
+        ⨅ _hTau : tau ∈ densityMatrixSet c,
           ⨆ sigma : CMatrix b,
-            ⨆ _hSigma : fullRankDensityMatrixSet b sigma,
+            ⨆ _hSigma : sigma ∈ fullRankDensityMatrixSet b,
               -((abcSidePowerTraceRe (a := a) R sigma tau p : EReal))) =
         ⨆ sigma : CMatrix b,
-          ⨆ _hSigma : fullRankDensityMatrixSet b sigma,
+          ⨆ _hSigma : sigma ∈ fullRankDensityMatrixSet b,
             ⨅ tau : CMatrix c,
-              ⨅ _hTau : densityMatrixSet c tau,
+              ⨅ _hTau : tau ∈ densityMatrixSet c,
                 -((abcSidePowerTraceRe (a := a) R sigma tau p : EReal)) := by
     exact sion_iInf_iSup_eq_iSup_iInf
       (densityMatrixSet_nonempty (a := c))
@@ -131,7 +131,7 @@ theorem fullRankDensityMatrixSet_sion_abcSidePowerTraceRe_EReal_boundary
               (Convex.quasiconcaveOn_restrict
                 (abcSidePowerTraceRe_quasiconcaveOn_tau
                   (a := a) hR hSigma.1.posSemidef hp0 hp1)
-                (fun tau hTau => hTau.1)
+                (fun tau (hTau : tau ∈ densityMatrixSet c) => hTau.1)
                 (densityMatrixSet_convex (a := c))))
       (fullRankDensityMatrixSet_convex (a := b))
       (fun tau hTau => by
@@ -157,11 +157,11 @@ theorem fullRankDensityMatrixSet_sion_abcSidePowerTraceRe_EReal_boundary
                 (fun sigma hSigma => hSigma.1)
                 (fullRankDensityMatrixSet_convex (a := b))))
   have hnegSub :
-      (⨅ tau : {tau : CMatrix c // densityMatrixSet c tau},
-        ⨆ sigma : {sigma : CMatrix b // fullRankDensityMatrixSet b sigma},
+      (⨅ tau : {tau : CMatrix c // tau ∈ densityMatrixSet c},
+        ⨆ sigma : {sigma : CMatrix b // sigma ∈ fullRankDensityMatrixSet b},
           -F sigma tau) =
-        ⨆ sigma : {sigma : CMatrix b // fullRankDensityMatrixSet b sigma},
-          ⨅ tau : {tau : CMatrix c // densityMatrixSet c tau},
+        ⨆ sigma : {sigma : CMatrix b // sigma ∈ fullRankDensityMatrixSet b},
+          ⨅ tau : {tau : CMatrix c // tau ∈ densityMatrixSet c},
             -F sigma tau := by
     simpa [F, iInf_subtype, iSup_subtype] using hnegMem
   have hsub := ereal_sion_from_neg_boundary F hnegSub

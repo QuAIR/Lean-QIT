@@ -145,9 +145,8 @@ theorem maximallyEntangled_marginalA (pairing : a ≃ b) :
   · subst y
     simp [State.marginalA, partialTraceB, PureVector.state,
       maximallyEntangled, State.maximallyMixed, hcoef']
-  · have hyx : ¬ y = x := fun h => hxy h.symm
-    simp [State.marginalA, partialTraceB, PureVector.state,
-      maximallyEntangled, State.maximallyMixed, hxy, hyx]
+  · simp [State.marginalA, partialTraceB, PureVector.state,
+      maximallyEntangled, State.maximallyMixed, hxy]
 
 /-- The second marginal of the canonical maximally entangled vector is
 maximally mixed. -/
@@ -285,9 +284,9 @@ theorem maximallyEntangledOfEmbedding_marginalA (f : a → b) (hf : Function.Inj
   · subst y
     simp [State.marginalA, partialTraceB, PureVector.state,
       maximallyEntangledOfEmbedding, State.maximallyMixed, hcoef']
-  · have hfyx : f y ≠ f x := fun h => hxy (hf h.symm)
+  · have hfxy : f x ≠ f y := fun h => hxy (hf h)
     simp [State.marginalA, partialTraceB, PureVector.state,
-      maximallyEntangledOfEmbedding, State.maximallyMixed, hxy, hfyx]
+      maximallyEntangledOfEmbedding, State.maximallyMixed, hxy, hfxy]
 
 end PureVector
 end

@@ -235,9 +235,11 @@ omit [∀ j, Fintype (I j)] [∀ j, DecidableEq (I j)] [∀ j, DecidableEq (O j)
 theorem outputMarginal_posSemidef {A : CMatrix (Space I O)} (hA : A.PosSemidef) :
     (outputMarginal A).PosSemidef := diagonalSum_posSemidef _ hA
 
-omit [∀ j, DecidableEq (I j)] in
+omit [∀ j, Fintype (I j)] [∀ j, DecidableEq (I j)] [∀ j, Fintype (O j)] [∀ j, DecidableEq (O j)] in
 /-- Preparing a pure output state preserves positivity, also for singular marginals. -/
-theorem prepareOutput_posSemidef (c : O (Fin.last n))
+theorem prepareOutput_posSemidef
+    [∀ j, Fintype (I j)] [∀ j, Fintype (O j)] [∀ j, DecidableEq (O j)]
+    (c : O (Fin.last n))
     {B : CMatrix ((∀ j, I j) × (∀ j : Fin n, O j.castSucc))} (hB : B.PosSemidef) :
     (prepareOutput c B).PosSemidef := by
   classical
@@ -534,8 +536,12 @@ private theorem appendState_apply (c : O (Fin.last n))
     by_cases h₂ : p.2 (Fin.last n) = c <;> by_cases h₃ : q.2 (Fin.last n) = c <;>
       simp [h₁, h₂, h₃]
 
+omit [∀ j, Fintype (I j)] [∀ j, DecidableEq (I j)] [∀ j, Fintype (O j)] [∀ j, DecidableEq (O j)] in
 /-- The appended preparation is positive for every positive predecessor. -/
-theorem appendState_posSemidef (c : O (Fin.last n))
+theorem appendState_posSemidef
+    [∀ j, Fintype (I j)] [∀ j, DecidableEq (I j)]
+    [∀ j, Fintype (O j)] [∀ j, DecidableEq (O j)]
+    (c : O (Fin.last n))
     {R : CMatrix (Space (fun j : Fin n ↦ I j.castSucc) (fun j ↦ O j.castSucc))}
     (hR : R.PosSemidef) : (appendState c R).PosSemidef := by
   have hp := (hR.kronecker (Matrix.PosSemidef.one.kronecker

@@ -171,8 +171,10 @@ conditional entropy definitions. -/
 def identityTensorStateMatrix (sigma : State b) : CMatrix (Prod a b) :=
   Matrix.kronecker (1 : CMatrix a) sigma.matrix
 
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 /-- The matrix `I_A ⊗ σ_B` is positive semidefinite. -/
-theorem identityTensorStateMatrix_posSemidef (sigma : State b) :
+theorem identityTensorStateMatrix_posSemidef [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
+    (sigma : State b) :
     (identityTensorStateMatrix (a := a) sigma).PosSemidef := by
   change (Matrix.kronecker (1 : CMatrix a) sigma.matrix).PosSemidef
   exact Matrix.PosSemidef.one.kronecker sigma.pos

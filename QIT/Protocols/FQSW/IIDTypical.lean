@@ -30,7 +30,7 @@ noncomputable section
 
 local instance fqswIIDTypicalCMatrixContinuousENorm {ι : Type*} [Fintype ι] [DecidableEq ι] :
     ContinuousENorm (CMatrix ι) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 variable {a : Type u} {b : Type v} {r : Type w}
 variable {q : Type x} {e : Type y} {et : Type z}
@@ -286,21 +286,20 @@ private theorem adhwFQSWIidLiftProjector_union_decomp
         simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply]
-        try ring
+        ring
       · simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply, hr]
-        try ring
+        ring
     · by_cases hr : xr = yr
       · subst yr
         simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply, hb]
-        try ring
+        ring
       · simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply, hb, hr]
-        try ring
   · by_cases hb : xb = yb
     · subst yb
       by_cases hr : xr = yr
@@ -308,21 +307,19 @@ private theorem adhwFQSWIidLiftProjector_union_decomp
         simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply, ha]
-        try ring
+        ring
       · simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply, ha, hr]
-        try ring
     · by_cases hr : xr = yr
       · subst yr
         simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply, ha, hb]
-        try ring
+        ring
       · simp [adhwFQSWIidLiftProjectorTriple, adhwFQSWIidLiftProjectorA,
           adhwFQSWIidLiftProjectorB, adhwFQSWIidLiftProjectorR, Matrix.kronecker,
           Matrix.kroneckerMap_apply, Matrix.sub_apply, Matrix.add_apply, ha, hb, hr]
-        try ring
 
 /-- Simultaneous-projector union bound on the grouped i.i.d. source register. -/
 private theorem adhwFQSWIidLiftProjector_union_bound
@@ -978,25 +975,25 @@ private theorem adhwFQSWIidLiftProjectorR_marginalB
       (fun a0 b0 v0 u0 =>
         PR x u0 * (ρ.matrix ((a0, b0), u0) ((a0, b0), v0) * PR v0 y)))
 
-omit [DecidableEq a] in
+omit [Fintype a] [Fintype b] [Fintype r] [DecidableEq a] in
 private theorem adhwFQSWIidLiftProjectorA_posSemidef
     (n : ℕ) (PA : CMatrix (TensorPower a n)) (hPA : PA.PosSemidef) :
     (adhwFQSWIidLiftProjectorA (b := b) (r := r) n PA).PosSemidef :=
   (hPA.kronecker Matrix.PosSemidef.one).kronecker Matrix.PosSemidef.one
 
-omit [DecidableEq b] in
+omit [Fintype a] [Fintype b] [Fintype r] [DecidableEq b] in
 private theorem adhwFQSWIidLiftProjectorB_posSemidef
     (n : ℕ) (PB : CMatrix (TensorPower b n)) (hPB : PB.PosSemidef) :
     (adhwFQSWIidLiftProjectorB (a := a) (r := r) n PB).PosSemidef :=
   (Matrix.PosSemidef.one.kronecker hPB).kronecker Matrix.PosSemidef.one
 
-omit [DecidableEq r] in
+omit [Fintype a] [Fintype b] [Fintype r] [DecidableEq r] in
 private theorem adhwFQSWIidLiftProjectorR_posSemidef
     (n : ℕ) (PR : CMatrix (TensorPower r n)) (hPR : PR.PosSemidef) :
     (adhwFQSWIidLiftProjectorR (a := a) (b := b) n PR).PosSemidef :=
   Matrix.PosSemidef.one.kronecker hPR
 
-omit [DecidableEq a] [DecidableEq b] [DecidableEq r] in
+omit [Fintype a] [Fintype b] [Fintype r] [DecidableEq a] [DecidableEq b] [DecidableEq r] in
 private theorem adhwFQSWIidLiftProjectorTriple_posSemidef
     (n : ℕ) (PA : CMatrix (TensorPower a n)) (PB : CMatrix (TensorPower b n))
     (PR : CMatrix (TensorPower r n))

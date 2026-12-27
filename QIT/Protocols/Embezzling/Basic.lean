@@ -957,7 +957,6 @@ private theorem Gword_eq_real (m : ℕ) : Gword m = ((Gre (m + 1) : ℝ) : ℂ) 
             then (1 : ℂ) else ((gam : ℝ) : ℂ)) := by
       intro k
       congr 1
-      simp
     calc (slotFun (decide (0 < j')) ((0, 0) : Prod (Fin 2) (Fin 2))
           * (∏ k : Fin m,
               (if decide ((k : ℕ) < j) = decide ((k : ℕ) + 1 < j')

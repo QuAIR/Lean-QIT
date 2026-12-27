@@ -140,7 +140,7 @@ def projectiveMeasurement (basis : Basis) : ProjectiveMeasurement Bit Qubit wher
     ext i j
     cases basis <;> cases i <;> cases j <;>
       simp [measurementEffect, prepareAmp, computationalZero, computationalOne,
-        hadamardPlus, hadamardMinus, TwoQubit.invSqrtTwo_mul_self] <;> norm_num
+        hadamardPlus, hadamardMinus, TwoQubit.invSqrtTwo_mul_starRingEnd_invSqrtTwo] <;> norm_num
 
 @[simp]
 theorem projectiveMeasurement_effects (basis : Basis) (outcome : Bit) :

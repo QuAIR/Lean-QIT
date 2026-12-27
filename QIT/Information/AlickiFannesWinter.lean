@@ -280,7 +280,7 @@ private def binaryEnsemble (p : ℝ) (ρ τ : State a) (hp0 : 0 ≤ p) (hp1 : p 
     Ensemble Bool a where
   probs := fun b => if b then Real.toNNReal p else Real.toNNReal (1 - p)
   weights_sum := by
-    apply Subtype.ext
+    apply NNReal.eq
     simp [Real.toNNReal_of_nonneg hp0, Real.toNNReal_of_nonneg (sub_nonneg.mpr hp1)]
   states := fun b => if b then τ else ρ
 

@@ -281,7 +281,7 @@ theorem coherentMeasurementState_eq_reindex_prod
     have hmap := coherentChannel_map_apply hY
       (fun i i' => rho.matrix (i, k) (i', k')) (i, i) (i', i')
     simp only [hmap]
-    simp [apply_ite, map_zero, Finset.sum_ite_eq, coherentBracket, mul_assoc]
+    simp [coherentBracket, mul_assoc]
     rw [Finset.sum_comm]
   · simp [MatrixMap.ofReferenceIsometry_apply, Matrix.mul_apply,
       coherentGroupedSideIsometry_matrix, coherentSideIsometry_matrix,

@@ -28,7 +28,7 @@ namespace QIT
 /-- An idempotent has zero binomial coefficients in degrees at least two. -/
 theorem choose_idempotent_eq_zero {R : Type*} [Ring R] [BinomialRing R]
     (e : R) (he : e * e = e) (n : ℕ) : Ring.choose e (n + 2) = 0 := by
-  let := BinomialRing.toIsAddTorsionFree (R := R)
+  let := BinomialRing.toHasUniqueDiv (R := R)
   have hp : ∀ n : ℕ, (descPochhammer ℤ (n + 2)).smeval e = 0 := by
     intro n
     induction n with

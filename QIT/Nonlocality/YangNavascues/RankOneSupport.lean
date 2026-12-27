@@ -117,7 +117,7 @@ theorem rangeProjection_amplitudeGram_mulVec
   have hslice : A.toEuclideanLin (WithLp.toLp 2 (Pi.single a (1 : ℂ))) =
       WithLp.toLp 2 v := by
     ext b
-    simp [v, Matrix.mulVec, dotProduct, Pi.single_apply]
+    simp [v, Matrix.mulVec, dotProduct]
   have hv : WithLp.toLp 2 v ∈ LinearMap.range M.toEuclideanLin := by
     have hrange : LinearMap.range M.toEuclideanLin = LinearMap.range A.toEuclideanLin := by
       dsimp [M]
@@ -184,7 +184,7 @@ theorem rangeProjection_projection_amplitudeGram_mulVec
   let v : HB → ℂ := fun b => A b a
   have hslice : T (WithLp.toLp 2 (Pi.single a (1 : ℂ))) = WithLp.toLp 2 v := by
     ext b
-    simp [T, v, Matrix.mulVec, dotProduct, Pi.single_apply]
+    simp [T, v, Matrix.mulVec, dotProduct]
   have hslice' : T (PiLp.single 2 a (1 : ℂ)) = WithLp.toLp 2 v := by
     simpa [PiLp.toLp_single] using hslice
   have hPids : Plin.comp Plin = Plin := by

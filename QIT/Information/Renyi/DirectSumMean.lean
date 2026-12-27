@@ -492,7 +492,7 @@ theorem relativeEntropyPSDReferenceTraceLogE_directSumZero
   congr 2
   rw [directSumZero_matrix, psdLog_fromBlocks_diagonal hSigma hTau,
     Matrix.fromBlocks_multiply]
-  simp [Matrix.trace_fromBlocks_diagonal]
+  simp
 
 private theorem trace_mul_psdLog_reindex_posDef
     {a : Type u} {b : Type v} [Fintype a] [DecidableEq a]

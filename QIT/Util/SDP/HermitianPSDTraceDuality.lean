@@ -218,10 +218,10 @@ theorem toCMatrixLinear_injective :
   val_injective
 
 local instance ambientNormedAddCommGroup : NormedAddCommGroup (CMatrix n) :=
-  Matrix.toMatrixNormedAddCommGroup (1 : CMatrix n) Matrix.PosDef.one
+  Matrix.toMatrixNormedAddCommGroup n (1 : CMatrix n) Matrix.PosDef.one
 
 local instance ambientComplexInnerProductSpace : InnerProductSpace ℂ (CMatrix n) :=
-  Matrix.toMatrixInnerProductSpace (1 : CMatrix n) Matrix.PosSemidef.one
+  Matrix.toMatrixInnerProductSpace n (1 : CMatrix n) Matrix.PosSemidef.one
 
 local instance ambientRealInnerProductSpace : InnerProductSpace ℝ (CMatrix n) :=
   InnerProductSpace.complexToReal
@@ -245,7 +245,7 @@ noncomputable instance instFiniteDimensionalReal : FiniteDimensional ℝ (Hermit
     (toCMatrixLinear : HermitianMatrix n →ₗ[ℝ] CMatrix n) toCMatrixLinear_injective
 
 noncomputable instance instCompleteSpace : CompleteSpace (HermitianMatrix n) :=
-  FiniteDimensional.complete ℝ (HermitianMatrix n)
+  FiniteDimensional.completeSpace ℝ (HermitianMatrix n)
 
 end HermitianMatrix
 
@@ -263,9 +263,9 @@ namespace HermitianMatrix
 theorem inner_eq_tracePairing (T X : HermitianMatrix n) :
     inner ℝ T X = tracePairing T X := by
   let : NormedAddCommGroup (CMatrix n) :=
-    Matrix.toMatrixNormedAddCommGroup (1 : CMatrix n) Matrix.PosDef.one
+    Matrix.toMatrixNormedAddCommGroup n (1 : CMatrix n) Matrix.PosDef.one
   let : InnerProductSpace ℂ (CMatrix n) :=
-    Matrix.toMatrixInnerProductSpace (1 : CMatrix n) Matrix.PosSemidef.one
+    Matrix.toMatrixInnerProductSpace n (1 : CMatrix n) Matrix.PosSemidef.one
   let : InnerProductSpace ℝ (CMatrix n) :=
     InnerProductSpace.complexToReal
   change re (inner ℂ

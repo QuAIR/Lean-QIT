@@ -168,7 +168,7 @@ noncomputable section
 
 local instance minEntropyCMatrixContinuousENorm {ι : Type*} [Fintype ι] [DecidableEq ι] :
     ContinuousENorm (CMatrix ι) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 variable {a1 : Type u} {a2 : Type v} {r : Type w}
 variable [Fintype a1] [DecidableEq a1] [Fintype a2] [DecidableEq a2]
@@ -1441,7 +1441,7 @@ private theorem decouplingConjugationLeft_continuous :
     Continuous fun U : Matrix.unitaryGroup (Prod a1 a2) ℂ =>
       decouplingConjugationLeft (a1 := a1) (a2 := a2) (r := r) U := by
   have hcoe : Continuous fun U : Matrix.unitaryGroup (Prod a1 a2) ℂ =>
-      (U : CMatrix (Prod a1 a2)) := continuous_subtype_val
+      (U : CMatrix (Prod a1 a2)) := continuous_subtypeVal
   refine continuous_pi ?_
   intro i
   refine continuous_pi ?_

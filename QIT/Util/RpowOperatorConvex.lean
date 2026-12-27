@@ -80,6 +80,7 @@ section NonUnitalCStarAlgebra
 
 variable {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
+open scoped ComplexOrder in
 /-- Non-unital version of `CFC.convexOn_cfc_rpowIntegrand₁₂`. -/
 lemma convexOn_cfcₙ_rpowIntegrand₁₂ {p t : ℝ} (ht : 0 < t) :
     ConvexOn ℝ (Ici (0 : A)) (cfcₙ (Real.rpowIntegrand₁₂ p t)) := by

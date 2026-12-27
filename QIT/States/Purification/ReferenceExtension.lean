@@ -76,8 +76,8 @@ theorem exists_extension_of_finrank_le
         simp only [← LS.finrank_add_finrank_orthogonal, add_tsub_cancel_left]
   let E : Sᗮ →ₗᵢ[ℂ] LSᗮ := ofFinrankLE hperp
   let L3 : Sᗮ →ₗᵢ[ℂ] E₂ := LSᗮ.subtypeₗᵢ.comp E
-  have : CompleteSpace S := FiniteDimensional.complete ℂ S
-  have : CompleteSpace E₁ := FiniteDimensional.complete ℂ E₁
+  have : CompleteSpace S := FiniteDimensional.completeSpace ℂ S
+  have : CompleteSpace E₁ := FiniteDimensional.completeSpace ℂ E₁
   let p1 := S.orthogonalProjectionOnto.toLinearMap
   let p2 := Sᗮ.orthogonalProjectionOnto.toLinearMap
   let M : E₁ →ₗ[ℂ] E₂ := U.toLinearMap.comp p1 + L3.toLinearMap.comp p2

@@ -275,7 +275,7 @@ private noncomputable def ampSubtypeHomeomorph :
   continuous_invFun := by
     rw [continuous_induced_rng]
     change Continuous fun ψ : {ψ : a → ℂ // ψ ∈ normalizedAmplitudeSet a} => ψ.1
-    exact continuous_subtype_val
+    exact continuous_subtypeVal
 
 /-- Finite-dimensional normalized pure vectors form a compact space. -/
 instance instCompactSpace : CompactSpace (PureVector a) := by

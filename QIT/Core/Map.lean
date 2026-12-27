@@ -198,9 +198,9 @@ def krausAdjoint {κ : Type w} [Fintype κ]
     (K : κ → Matrix b a ℂ) (E : CMatrix b) : CMatrix a :=
   ∑ k : κ, Matrix.conjTranspose (K k) * E * K k
 
-omit [DecidableEq a] [DecidableEq b] in
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 /-- Kraus Heisenberg adjoints preserve positive semidefinite effects. -/
-theorem krausAdjoint_mapsPositive {κ : Type w} [Fintype κ]
+theorem krausAdjoint_mapsPositive [Fintype a] [Fintype b] {κ : Type w} [Fintype κ]
     (K : κ → Matrix b a ℂ) :
     ∀ E : CMatrix b, E.PosSemidef → (krausAdjoint K E).PosSemidef := by
   intro E hE
@@ -684,7 +684,7 @@ theorem exists_kraus_of_choi_psd (Phi : MatrixMap a b)
   ext x y
   simp [K, Matrix.mul_apply, Matrix.vecMulVec]
   ring_nf
-  simp [Matrix.sum_apply, Matrix.diagonal]
+  simp [Matrix.diagonal]
   refine Finset.sum_congr rfl fun k _ => ?_
   have hsqrt :
       ((Real.sqrt (hPhi.1.eigenvalues k) : Complex) ^ 2) =

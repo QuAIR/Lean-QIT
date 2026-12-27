@@ -45,7 +45,7 @@ theorem isCompact_convexHull_of_finiteDimensional
     apply continuous_finsetSum (Finset.univ : Finset (Fin m))
     intro i _
     exact ((StdSimplex.continuous_weights_apply (R := ℝ) i).comp continuous_fst).smul
-      (continuous_subtype_val.comp ((continuous_apply i).comp continuous_snd))
+      (continuous_subtypeVal.comp ((continuous_apply i).comp continuous_snd))
   have hcompact : IsCompact (Set.range Φ) := isCompact_range hΦ
   have heq : Set.range Φ = convexHull ℝ s := by
     apply Set.Subset.antisymm
@@ -397,7 +397,7 @@ private theorem rennerProjectedFamily_exists_supportedSubnormalizedMixture_aux
           (a := a) (m := m) (k := k) (r := r) ν := rfl
   let p : ι → ℝ≥0 := fun i =>
     ⟨w i * (traceMass (X i) (hXpos i) : ℝ),
-      mul_nonneg (hw i).le (traceMass (X i) (hXpos i)).property⟩
+      mul_nonneg (hw i).le (traceMass (X i) (hXpos i)).val_nonneg⟩
   have hpsum : (∑ i, (p i : ℝ)) =
       (ρ.rennerProjectedRhoUAverageMatrix
         (a := a) (m := m) (k := k) (r := r) ν).trace.re := by

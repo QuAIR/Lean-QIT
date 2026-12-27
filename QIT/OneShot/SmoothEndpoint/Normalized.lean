@@ -519,17 +519,7 @@ private theorem scaledBlockEmbeddingMatrix_block_eq {α : Type*}
       | inl j =>
           simp [scaledBlockEmbeddingMatrix, Matrix.mul_apply, Matrix.conjTranspose_apply,
             Matrix.fromBlocks, Matrix.of_apply]
-          rw [Finset.sum_eq_single j]
-          · simp
-            ring_nf
-            rw [← Complex.ofReal_pow]
-            rw [Real.sq_sqrt ht]
-            ring
-          · intro x _ hx
-            have hx' : ¬ j = x := by intro h; exact hx h.symm
-            simp [hx']
-          · intro hnot
-            simp at hnot
+          rw [mul_right_comm, ← sq, ← Complex.ofReal_pow, Real.sq_sqrt ht]
       | inr j =>
           simp [scaledBlockEmbeddingMatrix, Matrix.mul_apply, Matrix.conjTranspose_apply,
             Matrix.fromBlocks, Matrix.of_apply]
@@ -538,14 +528,7 @@ private theorem scaledBlockEmbeddingMatrix_block_eq {α : Type*}
       | inl j =>
           simp [scaledBlockEmbeddingMatrix, Matrix.mul_apply, Matrix.conjTranspose_apply,
             Matrix.fromBlocks, Matrix.of_apply]
-          rw [Finset.sum_eq_single j]
-          · simp
-            ring
-          · intro x _ hx
-            have hx' : ¬ j = x := by intro h; exact hx h.symm
-            simp [hx']
-          · intro hnot
-            simp at hnot
+          exact mul_comm _ _
       | inr j =>
           simp [scaledBlockEmbeddingMatrix, Matrix.mul_apply, Matrix.conjTranspose_apply,
             Matrix.fromBlocks, Matrix.of_apply]
@@ -744,7 +727,7 @@ theorem maxEntangledSideAmplitude_gram {r : Type*} {a : Type*} {b : Type*}
     norm_num
   · simp [maxEntangledSideAmplitude, Matrix.mul_apply, Matrix.conjTranspose_apply,
       State.prod, State.maximallyMixed, Matrix.kronecker, Matrix.kroneckerMap_apply,
-      Fintype.sum_prod_type, hxy]
+      Fintype.sum_prod_type, hxy, Ne.symm hxy]
 
 def maxEntangledSidePureVector {r : Type*} {a : Type*} {b : Type*}
     [Fintype r] [DecidableEq r] [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]

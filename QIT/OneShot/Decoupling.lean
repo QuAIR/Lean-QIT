@@ -43,7 +43,7 @@ variable {a : Type u} {e : Type v}
 
 local instance decouplingCMatrixContinuousENorm {ι : Type*} [Fintype ι] [DecidableEq ι] :
     ContinuousENorm (CMatrix ι) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 noncomputable local instance decouplingMatrixCStarAlgebra {ι : Type u}
     [Fintype ι] [DecidableEq ι] :
@@ -684,7 +684,7 @@ private theorem decoupling_unitaryTensorPowerMatrix_continuous [Fintype a] [Deci
       refine continuous_pi ?_
       intro j
       have hcoe : Continuous fun U : Matrix.unitaryGroup a ℂ => (U : CMatrix a) :=
-        continuous_subtype_val
+        continuous_subtypeVal
       have h1 : Continuous fun U : Matrix.unitaryGroup a ℂ =>
           ((U : CMatrix a) i.1 j.1 : ℂ) :=
         (continuous_apply j.1).comp ((continuous_apply i.1).comp hcoe)
@@ -1784,7 +1784,7 @@ private theorem ambientUnitaryTwirl_integrand_continuous [Fintype a] [DecidableE
     (M : CMatrix a) :
     Continuous (ambientUnitaryTwirlIntegrand (a := a) M) := by
   have hU : Continuous fun U : Matrix.unitaryGroup a ℂ => (U : CMatrix a) :=
-    continuous_subtype_val
+    continuous_subtypeVal
   unfold ambientUnitaryTwirlIntegrand
   simpa [mul_assoc] using
     ((hU.matrix_mul continuous_const).matrix_mul (Continuous.star hU))
@@ -1849,7 +1849,7 @@ private theorem ambientSideTwirl_integrand_continuous [Fintype a] [Fintype e]
     [DecidableEq a] [DecidableEq e] (M : CMatrix (Prod a e)) :
     Continuous (ambientSideTwirlIntegrand (a := a) (e := e) M) := by
   have hU : Continuous fun U : Matrix.unitaryGroup a ℂ => (U : CMatrix a) :=
-    continuous_subtype_val
+    continuous_subtypeVal
   unfold ambientSideTwirlIntegrand
   simpa [mul_assoc] using
     ((decoupling_continuous_kronecker_one (ι := a) (κ := e) (hf := hU)).matrix_mul

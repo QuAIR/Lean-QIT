@@ -194,10 +194,10 @@ theorem identityTensor_eq_blockDiagonal (T : CMatrix a) :
 
 variable [Fintype a] [DecidableEq a]
 
-omit [DecidableEq a] in
+omit [Fintype a] [DecidableEq a] in
 /-- A block-diagonal classical-quantum matrix is positive semidefinite when
 all diagonal blocks are positive semidefinite. -/
-theorem blockDiagonal_posSemidef (blocks : ι → CMatrix a)
+theorem blockDiagonal_posSemidef [Fintype a] (blocks : ι → CMatrix a)
     (hblocks : ∀ x, (blocks x).PosSemidef) :
     (blockDiagonal blocks).PosSemidef := by
   classical

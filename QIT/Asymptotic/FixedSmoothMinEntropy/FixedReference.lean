@@ -601,6 +601,7 @@ private theorem exists_pos_scalar_smul_one_le_matrix_of_posDef_forFixedSmooth
   intro i
   exact_mod_cast sub_nonneg.mpr (hc_le_eig i)
 
+omit [Fintype a] in
 private theorem one_le_inv_smul_identityTensorStateMatrix_toSubnormalized_of_posDef
     (σ : State b) (hσ : σ.matrix.PosDef) :
     ∃ c : ℝ, 0 < c ∧

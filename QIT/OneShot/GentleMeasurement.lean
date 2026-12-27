@@ -50,7 +50,7 @@ variable {a : Type u} [Fintype a] [DecidableEq a]
 norm `‖A‖_F² = Tr(A Aᴴ)`. Reached via the finite-dimensional variational
 characterization of the trace norm (`‖X‖₁` is the supremum of
 `|Tr(U X)|` over unitaries `U`): for an attaining unitary `U`,
-`|Tr(U A B)| = |⟨Bᴴ, (U A)ᴴ⟩_HS| ≤ ‖Bᴴ‖_F ‖U A‖_F = ‖B‖_F ‖A‖_F`,
+`|Tr(U A B)| = |⟨Bᴴ, U A⟩_HS| ≤ ‖Bᴴ‖_F ‖U A‖_F = ‖B‖_F ‖A‖_F`,
 using unitary invariance of the Frobenius norm
 (`Tr(U A Aᴴ Uᴴ) = Tr(A Aᴴ)` by cyclicity of trace and `Uᴴ U = I`).
 [Wilde2011Qst, qit-notes.tex:15961-16010] -/
@@ -60,9 +60,9 @@ private theorem traceNorm_mul_le_frobenius (A B : CMatrix a) :
         Real.sqrt ((B * Matrix.conjTranspose B).trace).re := by
   -- Frobenius / Hilbert--Schmidt inner product `⟨X, Y⟩ = Tr(Y Xᴴ)` from `M = 1`.
   let iSemi : SeminormedAddCommGroup (CMatrix a) :=
-    (1 : CMatrix a).toMatrixSeminormedAddCommGroup Matrix.PosSemidef.one
+    Matrix.toMatrixSeminormedAddCommGroup a (1 : CMatrix a) Matrix.PosSemidef.one
   let iInner : InnerProductSpace ℂ (CMatrix a) :=
-    (1 : CMatrix a).toMatrixInnerProductSpace Matrix.PosSemidef.one
+    Matrix.toMatrixInnerProductSpace a (1 : CMatrix a) Matrix.PosSemidef.one
   -- Local Frobenius-norm squared helper: `‖X‖² = Re Tr(X Xᴴ)`.
   -- Uses the local `iInner`/`iSemi` (both induced by the identity `M = 1`).
   have hnorm_sq_eq (X : CMatrix a) :

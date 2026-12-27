@@ -487,7 +487,7 @@ theorem nussbaumSzkolaModel_p_supportedBy_q_of_matrix_support
           (⟨sigma.pos.isHermitian.eigenvalues y,
             sigma.pos.eigenvalues_nonneg y⟩ : NNReal) = 0 at hsigma_zero
         exact hsigma_zero
-      simpa using congrArg Subtype.val hnn
+      exact congrArg (fun t : NNReal => (t : ℝ)) hnn
     let v : a → ℂ := ⇑(sigma.pos.isHermitian.eigenvectorBasis y)
     have hsigma_v : sigma.matrix.mulVec v = 0 := by
       have h := sigma.pos.isHermitian.mulVec_eigenvectorBasis y

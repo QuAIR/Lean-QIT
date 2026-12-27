@@ -378,9 +378,10 @@ def andoResolventIntegrand
       r • Matrix.kronecker (1 : QIT.CMatrix a) B)⁻¹ *
     Matrix.kronecker (1 : QIT.CMatrix a) B
 
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 /-- The Ando resolvent denominator is positive definite when `A ≥ 0`, `B > 0`,
 and `r > 0`. -/
-theorem andoDenom_posDef
+theorem andoDenom_posDef [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
     {r : ℝ} {A : QIT.CMatrix a} {B : QIT.CMatrix b}
     (hA : A.PosSemidef) (hB : B.PosDef) (hr : 0 < r) :
     (Matrix.kronecker A (1 : QIT.CMatrix b) +

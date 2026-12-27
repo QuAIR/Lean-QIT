@@ -1169,7 +1169,7 @@ theorem rennerRetainedRatio_pow_le_exp (n k r : ℕ) (hk : 0 < k) :
         (Real.one_sub_le_exp_neg ((k : ℝ) / ((n : ℝ) + (k : ℝ)))) _
     _ = Real.exp (((r + 1 : ℕ) : ℝ) *
         (-((k : ℝ) / ((n : ℝ) + (k : ℝ))))) := by
-      rw [Real.exp_nat_mul]
+      rw [Real.exp_natCast_mul]
     _ = Real.exp (-((k : ℝ) * ((r : ℝ) + 1) / ((n : ℝ) + (k : ℝ)))) := by
       congr 1
       push_cast

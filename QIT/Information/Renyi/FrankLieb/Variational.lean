@@ -82,7 +82,8 @@ theorem epstein_traceTerm_tensor_trace_transpose_re (K A B : CMatrix a) :
 
 /-- Entrywise complex conjugation as a real star-algebra equivalence on
 complex matrices. -/
-def cMatrixConjStarAlgEquiv : CMatrix a ≃⋆ₐ[ℝ] CMatrix a :=
+def cMatrixConjStarAlgEquiv {a : Type u} [Fintype a] [DecidableEq a] :
+    CMatrix a ≃⋆ₐ[ℝ] CMatrix a :=
   StarAlgEquiv.ofAlgEquiv (AlgEquiv.mapMatrix (Complex.conjAe)) (by
     intro A
     ext i j
@@ -255,9 +256,11 @@ theorem cMatrix_rpow_rpow_of_posDef
     {A : CMatrix a} (hA : A.PosDef)
     {r t s : ℝ} (hr_ne : r ≠ 0) (hrt : r * t = s) :
     CFC.rpow (CFC.rpow A r) t = CFC.rpow A s := by
+  -- Keep the existing named hypothesis for callers. Mathlib now also covers r = 0.
+  have _ := hr_ne
   calc
     CFC.rpow (CFC.rpow A r) t = CFC.rpow A (r * t) := by
-      exact CFC.rpow_rpow A r t hr_ne
+      exact CFC.rpow_rpow A r t
         (ha := Matrix.PosDef.isStrictlyPositive hA)
     _ = CFC.rpow A s := by
       rw [hrt]

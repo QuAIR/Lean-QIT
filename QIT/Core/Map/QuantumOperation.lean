@@ -36,7 +36,8 @@ when it never increases the real trace of a PSD matrix. -/
 def IsTraceNonincreasing (Φ : MatrixMap a b) : Prop :=
   ∀ X : CMatrix a, X.PosSemidef → (Φ X).trace.re ≤ X.trace.re
 
-omit [DecidableEq a] [DecidableEq b] in theorem krausAdjoint_posSemidef
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
+theorem krausAdjoint_posSemidef [Fintype a] [Fintype b]
     {κ : Type w} [Fintype κ]
     (K : κ → Matrix b a ℂ) {E : CMatrix b} (hE : E.PosSemidef) :
     (krausAdjoint K E).PosSemidef := by

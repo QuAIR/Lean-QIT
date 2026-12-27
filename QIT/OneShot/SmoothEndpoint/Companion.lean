@@ -28,40 +28,45 @@ namespace SubnormalizedState
 
 variable {c : Type x} [Fintype c] [DecidableEq c]
 
-/-! ## Canonical subnormalized endpoint values -/
+/-! ## Canonical subnormalized endpoint values
+
+The six compatibility declarations keep both type parameters before the
+instances for callers using explicit arguments. Their replacements group each
+type with its instances, so switching names also changes the argument order.
+-/
 
 /-- Compatibility alias for the former companion API.  The canonical name now
 already has the safe extended-real codomain. -/
-@[deprecated conditionalMinEntropy (since := "2026-07-22")]
+@[deprecated conditionalMinEntropy +typeChanged (since := "2026-07-22")]
 abbrev conditionalMinEntropyE (ρ : SubnormalizedState (Prod a b)) : EReal :=
   ρ.conditionalMinEntropy
 
 /-- Compatibility alias for the former companion API.  The canonical name now
 already has the safe extended-real codomain. -/
-@[deprecated conditionalMaxEntropy (since := "2026-07-22")]
+@[deprecated conditionalMaxEntropy +typeChanged (since := "2026-07-22")]
 abbrev conditionalMaxEntropyE (ρ : SubnormalizedState (Prod a b)) : EReal :=
   ρ.conditionalMaxEntropy
 
-@[deprecated conditionalMinEntropy_eq_top_of_matrix_eq_zero (since := "2026-07-22")]
+@[deprecated conditionalMinEntropy_eq_top_of_matrix_eq_zero +typeChanged (since := "2026-07-22")]
 theorem conditionalMinEntropyE_eq_top_of_matrix_eq_zero
     {ρ : SubnormalizedState (Prod a b)} (hρ : ρ.matrix = 0) :
     ρ.conditionalMinEntropy = ⊤ :=
   ρ.conditionalMinEntropy_eq_top_of_matrix_eq_zero hρ
 
-@[deprecated conditionalMaxEntropy_eq_bot_of_matrix_eq_zero (since := "2026-07-22")]
+@[deprecated conditionalMaxEntropy_eq_bot_of_matrix_eq_zero +typeChanged (since := "2026-07-22")]
 theorem conditionalMaxEntropyE_eq_bot_of_matrix_eq_zero
     {ρ : SubnormalizedState (Prod a b)} (hρ : ρ.matrix = 0) :
     ρ.conditionalMaxEntropy = ⊥ :=
   ρ.conditionalMaxEntropy_eq_bot_of_matrix_eq_zero hρ
 
-@[deprecated conditionalMinEntropy_eq_coe_finite_of_matrix_ne_zero
+@[deprecated conditionalMinEntropy_eq_coe_finite_of_matrix_ne_zero +typeChanged
     (since := "2026-07-22")]
 theorem conditionalMinEntropyE_eq_coe_of_matrix_ne_zero
     {ρ : SubnormalizedState (Prod a b)} (hρ : ρ.matrix ≠ 0) :
     ρ.conditionalMinEntropy = (ρ.conditionalMinEntropyFinite hρ : EReal) :=
   ρ.conditionalMinEntropy_eq_coe_finite_of_matrix_ne_zero hρ
 
-@[deprecated conditionalMaxEntropy_eq_coe_finite_of_matrix_ne_zero
+@[deprecated conditionalMaxEntropy_eq_coe_finite_of_matrix_ne_zero +typeChanged
     (since := "2026-07-22")]
 theorem conditionalMaxEntropyE_eq_coe_of_matrix_ne_zero
     {ρ : SubnormalizedState (Prod a b)} (hρ : ρ.matrix ≠ 0) :

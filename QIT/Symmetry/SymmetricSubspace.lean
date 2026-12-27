@@ -281,7 +281,7 @@ private theorem tensorPowerTypeProfile_symToTensorPower {n : ℕ} (s : Sym a n) 
   have hcard :
       Fintype.card {i : Fin n // v.get i = z} = v.toList.count z := by
     rw [Fintype.card_subtype]
-    exact Fin.card_filter_univ_eq_vector_get_eq_count z v
+    exact (List.Vector.count_toList z v).symm
   have hcount : v.toList.count z = (s : Multiset a).count z := by
     change ((s : Multiset a).toList).count z = (s : Multiset a).count z
     rw [← Multiset.coe_count, Multiset.coe_toList]
@@ -2596,7 +2596,7 @@ theorem antisymmetricProjectionMatrix_two_eq_quarter_sum_rankOne_antisymmetricPa
   classical
   rw [antisymmetricProjectionMatrix_two_eq_half_one_sub_swap]
   ext x y
-  simp [Matrix.smul_apply, Matrix.sub_apply, Matrix.one_apply,
+  simp [-Matrix.sum_apply, Matrix.smul_apply, Matrix.sub_apply, Matrix.one_apply,
     tensorPowerSwapMatrix_two, rankOne_antisymmetricPairVector_ordered_sum_apply]
   have hswap_iff :
       (permEquiv (a := a) 2 twoCopySwapPerm x = y) ↔

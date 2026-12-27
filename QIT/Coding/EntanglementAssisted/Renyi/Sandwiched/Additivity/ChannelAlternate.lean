@@ -2613,7 +2613,7 @@ private theorem cMatrix_conj_le_conj
     noncomm_ring
   simpa [heq]
 
-omit [DecidableEq b1] in
+omit [Fintype a1] [Fintype b1] [DecidableEq b1] in
 private theorem kronecker_one_left_le_of_le
     {A B : CMatrix b1} (hAB : A ≤ B) :
     Matrix.kronecker (1 : CMatrix a1) A ≤ Matrix.kronecker (1 : CMatrix a1) B := by

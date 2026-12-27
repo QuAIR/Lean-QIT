@@ -1103,10 +1103,10 @@ theorem commonOutputReferenceEffectAt_eq
         (TensorPower.outputReferenceCoordEquiv (a := a) (b := b) k m) :=
   rfl
 
-omit [DecidableEq b] in
 /-- The lifted common-output/reference effect is positive whenever the local
 effect is positive. -/
 theorem commonOutputReferenceEffectAt_posSemidef
+    {a : Type u} [Fintype a] [DecidableEq a] {b : Type v} [Fintype b]
     {E : CMatrix (Prod a b)} (hE : E.PosSemidef) (k : ℕ) (m : Fin k) :
     (commonOutputReferenceEffectAt (a := a) (b := b) E k m).PosSemidef := by
   unfold commonOutputReferenceEffectAt

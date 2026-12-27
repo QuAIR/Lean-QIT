@@ -167,8 +167,8 @@ theorem padAmplitude_inner {D : Type*} [Fintype D]
   classical
   simp [Matrix.trace, Matrix.mul_apply, padAmplitude]
 
-omit [DecidableEq B] [DecidableEq E] in
-theorem amplitudeGram_pos (X : Matrix B E Complex) :
+omit [Fintype B] [DecidableEq B] [Fintype E] [DecidableEq E] in
+theorem amplitudeGram_pos [Fintype B] [Fintype E] (X : Matrix B E Complex) :
     (X * X†).PosSemidef := by
   simpa [Matrix.conjTranspose_conjTranspose] using
     Matrix.posSemidef_conjTranspose_mul_self X†
@@ -1223,7 +1223,6 @@ theorem recordedMaximallyMixedFixedReferenceState_eq_recordedIdealReferenceEnsem
     finiteInstrumentRecordedSourceReferenceEquiv, Ensemble.cqState,
     State.reindex, State.prod, State.maximallyMixed, Matrix.kronecker,
     Matrix.kroneckerMap_apply]
-  simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.kroneckerMap_apply]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro x _hx

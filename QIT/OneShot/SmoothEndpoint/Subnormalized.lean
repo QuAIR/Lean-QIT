@@ -204,7 +204,7 @@ private theorem referenceIsometry_applyMatrix_kronecker_one_right_eq
     Matrix.one_apply, mul_assoc, mul_comm]
   rw [Finset.mul_sum]
 
-omit [DecidableEq b] in
+omit [Fintype b] [DecidableEq b] in
 private theorem referenceIsometry_applyMatrix_kronecker_one_right_le
     {aPlus : Type*} [Fintype aPlus] [DecidableEq aPlus]
     (V : ReferenceIsometry a aPlus) {T : CMatrix b} (hT : T.PosSemidef) :
@@ -876,7 +876,9 @@ theorem conditionalMinEntropyScaleValue_le_exponentScale_of_conditionalMinEntrop
     Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) (-lam)
   nlinarith [σ.trace_nonneg, σ.trace_le_one, hscale_nonneg]
 
-theorem identityTensorStateMatrix_posSemidef (σ : SubnormalizedState b) :
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
+theorem identityTensorStateMatrix_posSemidef
+    [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] (σ : SubnormalizedState b) :
     (identityTensorStateMatrix (a := a) σ).PosSemidef := by
   change (Matrix.kronecker (1 : CMatrix a) σ.matrix).PosSemidef
   exact Matrix.PosSemidef.one.kronecker σ.pos

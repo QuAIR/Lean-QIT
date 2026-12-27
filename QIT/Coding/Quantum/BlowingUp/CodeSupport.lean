@@ -34,8 +34,10 @@ variable {a b r t e : Type u}
 
 namespace ReferenceIsometry
 
+omit [Fintype r] [DecidableEq r] in
 /-- Extending the image projector by a reference preserves Hermiticity. -/
-theorem reference_imageProjector_isHermitian (V : ReferenceIsometry a b) :
+theorem reference_imageProjector_isHermitian [Fintype r] [DecidableEq r]
+    (V : ReferenceIsometry a b) :
     (Matrix.kronecker (1 : CMatrix r) V.imageProjector).IsHermitian :=
   (Matrix.PosSemidef.one.kronecker V.imageProjector_posSemidef).isHermitian
 

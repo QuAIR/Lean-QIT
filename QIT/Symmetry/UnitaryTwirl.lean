@@ -50,7 +50,7 @@ variable {a : Type u} [Fintype a] [DecidableEq a]
 
 local instance unitaryTwirlCMatrixContinuousENorm {ι : Type u} [Fintype ι] [DecidableEq ι] :
     ContinuousENorm (CMatrix ι) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 namespace Matrix
 
@@ -123,7 +123,7 @@ instance unitaryGroupContinuousInv :
       funext U
       rfl
     rw [h]
-    exact continuous_star.comp continuous_subtype_val
+    exact continuous_star.comp continuous_subtypeVal
 
 /-- Topological-group instance for finite-dimensional matrix unitary groups. -/
 instance unitaryGroupTopologicalGroup :
@@ -2381,8 +2381,7 @@ theorem profileMatrixCoeff_mul_of_right_profile_eigen {n : ℕ}
   unfold profileMatrixCoeff
   rw [← Matrix.mulVec_mulVec]
   rw [hBq]
-  simp [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_assoc, mul_comm,
-    mul_left_comm]
+  simp [Matrix.mulVec, dotProduct, Finset.mul_sum, mul_left_comm]
 
 theorem profileMatrixCoeff_mul_symmetricProjectionMatrix_right {n : ℕ}
     (B : CMatrix (TensorPower a n)) (p q : TensorPowerProfile a n) :
@@ -3391,7 +3390,7 @@ theorem unitaryInvariant_profileUnitVector_common_eigen [Nonempty a] {n : ℕ}
         lam • tensorPowerProfileUnitVector (a := a) p := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
         intro p hp
         by_cases hd : d = 0
         · have hpzero : profileBaseDistance (a := a) z₀ p = 0 := by
@@ -3889,7 +3888,7 @@ private theorem unitaryTensorPowerMatrix_continuous (n : ℕ) :
       refine continuous_pi ?_
       intro j
       have hcoe : Continuous (Subtype.val : Matrix.unitaryGroup a ℂ → Matrix a a ℂ) :=
-        continuous_subtype_val
+        continuous_subtypeVal
       exact ((continuous_apply j.1).comp ((continuous_apply i.1).comp hcoe)).mul
         ((continuous_apply j.2).comp ((continuous_apply i.2).comp ih))
 

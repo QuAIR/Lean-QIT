@@ -484,7 +484,7 @@ theorem uniformlyPositiveDensityMatrixSet_sion_abcWeightedSidePowerTraceRe_EReal
         (Convex.quasiconcaveOn_restrict
           (abcWeightedSidePowerTraceRe_quasiconcaveOn_tau
             (a := a) hA hR hσ.1.1 hp0 hp1)
-          (fun τ hτ => hτ.1)
+          (fun τ (hτ : τ ∈ densityMatrixSet c) => hτ.1)
           (densityMatrixSet_convex (a := c))).monotone_comp
             EReal.coe_strictMono.monotone)
 
@@ -551,7 +551,7 @@ theorem fullRankDensityMatrixSet_sion_abcWeightedSidePowerTraceRe_EReal
           (Convex.quasiconcaveOn_restrict
             (abcWeightedSidePowerTraceRe_quasiconcaveOn_tau
               (a := a) hA hR hSigma.1.posSemidef hp0 hp1)
-            (fun tau hTau => hTau.1)
+            (fun tau (hTau : tau ∈ densityMatrixSet c) => hTau.1)
             (densityMatrixSet_convex (a := c))).antitone_comp
               antitone_ereal_neg_coe)
       (fullRankDensityMatrixSet_convex (a := b))
@@ -574,7 +574,7 @@ theorem fullRankDensityMatrixSet_sion_abcWeightedSidePowerTraceRe_EReal
           (Convex.quasiconvexOn_restrict
             (abcWeightedSidePowerTraceRe_quasiconvexOn_sigma_posDef
               (a := a) hA hR hTau.1 hp0 hp1)
-            (fun sigma hSigma => hSigma.1)
+            (fun sigma (hSigma : sigma ∈ fullRankDensityMatrixSet b) => hSigma.1)
             (fullRankDensityMatrixSet_convex (a := b))).antitone_comp
               antitone_ereal_neg_coe)
   have hnegSub :

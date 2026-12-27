@@ -554,13 +554,13 @@ theorem cMatrix_rpow_convexOn_posDef_of_mem_Icc_neg_one_zero
       have hcombo_inv :
           Ring.inverse (CFC.rpow (s • x + t • y) q) =
             CFC.rpow (s • x + t • y) (-q) :=
-        CFC.inverse_rpow (s • x + t • y) q hq_zero hcombo_strict
+        CFC.inverse_rpow (s • x + t • y) q hcombo_strict
       have hx_inv :
           Ring.inverse (CFC.rpow x q) = CFC.rpow x (-q) :=
-        CFC.inverse_rpow x q hq_zero hx_strict
+        CFC.inverse_rpow x q hx_strict
       have hy_inv :
           Ring.inverse (CFC.rpow y q) = CFC.rpow y (-q) :=
-        CFC.inverse_rpow y q hq_zero hy_strict
+        CFC.inverse_rpow y q hy_strict
       have hmain :
           CFC.rpow (s • x + t • y) (-q) ≤
             s • CFC.rpow x (-q) + t • CFC.rpow y (-q) := by
@@ -1293,7 +1293,7 @@ theorem uniformlyPositiveDensityMatrixSet_sion_abcSidePowerTraceRe_EReal
       simpa [Function.comp_def] using
         (Convex.quasiconcaveOn_restrict
           (abcSidePowerTraceRe_quasiconcaveOn_tau (a := a) hR hσ.1.1 hp0 hp1)
-          (fun τ hτ => hτ.1)
+          (fun τ (hτ : τ ∈ densityMatrixSet c) => hτ.1)
           (densityMatrixSet_convex (a := c))).monotone_comp
             EReal.coe_strictMono.monotone)
 

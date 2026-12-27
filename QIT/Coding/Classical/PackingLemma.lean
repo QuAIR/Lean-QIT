@@ -856,7 +856,7 @@ private lemma pgmEffect_eq_total {a : Type u} {ι : Type*}
     pgmEffect Sf hSf i =
       psdInvSqrt (∑ j, Sf j) hH * Sf i * psdInvSqrt (∑ j, Sf j) hH := by
   unfold pgmEffect pgmTotal
-  all_goals congr 1
+  congr 1
 
 /-- `psdInvSqrt` is invariant under transport of both its matrix argument and
 Hermitian witness across a matrix equality. The witness irrelevance is

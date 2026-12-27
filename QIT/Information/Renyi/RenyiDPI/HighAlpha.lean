@@ -406,9 +406,9 @@ private theorem cMatrix_trace_sandwich_sq_le_weighted_sq
     ((A * S * A * S).trace).re ≤ ((S * S * (A * A)).trace).re := by
   classical
   let : NormedAddCommGroup (CMatrix a) :=
-    Matrix.toMatrixNormedAddCommGroup (1 : CMatrix a) Matrix.PosDef.one
+    Matrix.toMatrixNormedAddCommGroup a (1 : CMatrix a) Matrix.PosDef.one
   let : InnerProductSpace ℂ (CMatrix a) :=
-    Matrix.toMatrixInnerProductSpace (1 : CMatrix a) Matrix.PosSemidef.one
+    Matrix.toMatrixInnerProductSpace a (1 : CMatrix a) Matrix.PosSemidef.one
   let x : CMatrix a := A * S
   let y : CMatrix a := S * A
   let R : ℝ := ((S * S * (A * A)).trace).re

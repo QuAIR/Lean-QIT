@@ -3680,9 +3680,8 @@ lemma CMatrix.exists_minPositiveSpectralValue
   rcases CMatrix.exists_minPositiveEigenvalue hA htr_pos with ⟨γ, hγ_pos, hgap_eig⟩
   refine ⟨γ, hγ_pos, ?_⟩
   intro μ hμ_spec hμ_ne
-  have hA_nnneg : 0 ≤ A := Matrix.nonneg_iff_posSemidef.mpr hA
   have hμ_real_spec : (μ : ℝ) ∈ spectrum ℝ A :=
-    (coe_mem_spectrum_real_of_nonneg (a := A) hA_nnneg).mpr hμ_spec
+    (spectrum.algebraMap_mem_iff ℝ (r := μ) (a := A)).mpr hμ_spec
   rw [hA.isHermitian.spectrum_real_eq_range_eigenvalues] at hμ_real_spec
   obtain ⟨i, hi⟩ := hμ_real_spec
   have hi_pos : 0 < hA.isHermitian.eigenvalues i := by

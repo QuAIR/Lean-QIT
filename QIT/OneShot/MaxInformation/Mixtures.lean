@@ -592,7 +592,7 @@ private theorem le_uniformSideState_card_smul [Nonempty ι]
   rw [hdiff]
   exact Matrix.posSemidef_sum _ fun j _ => (σ j).pos
 
-omit [DecidableEq a] [DecidableEq b] in
+omit [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] in
 private theorem kronecker_le_kronecker_of_right
     {A : CMatrix a} (hA : A.PosSemidef) {N N' : CMatrix b} (h : N ≤ N') :
     Matrix.kronecker A N ≤ Matrix.kronecker A N' := by

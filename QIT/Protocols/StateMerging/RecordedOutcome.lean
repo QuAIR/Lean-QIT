@@ -1009,7 +1009,6 @@ theorem idealRecordedOutcomeState_eq_maximallyMixed_prod :
     stateMergingRecordedOutcomeEquiv, stateMergingRecordedConditioningEquiv,
     Ensemble.cqState, State.reindex, State.prod, Matrix.kronecker,
     Matrix.kroneckerMap_apply]
-  simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.kroneckerMap_apply]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro x _

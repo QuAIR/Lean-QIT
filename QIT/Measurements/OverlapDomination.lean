@@ -76,7 +76,7 @@ theorem trace_re_le_rankOneTraceOverlap (i : x) (j : y) :
               P.effect_mul_effect_trace_re_nonneg Q i' j'⟩ : ℝ≥0))
       _ (Finset.mem_univ i))
 
-omit [DecidableEq y] [DecidableEq b] in
+omit [DecidableEq y] [Fintype b] [DecidableEq b] in
 /-- Overlap domination in Loewner order.
 
 For projective measurements `P`, `Q` and a positive-semidefinite family `M`, the
@@ -84,7 +84,9 @@ weight aggregate `Σ_{i,j} Tr(P_i Q_j) · (|i⟩⟨i| ⊗ M_j)` is dominated by
 `c · (1 ⊗ Σ_j M_j)` where `c = max_{i,j} Tr(P_i Q_j)` is the trace overlap.
 The domination is the matrix inequality underpinning the measurement-overlap
 bound of `apps.tex:208-213`. -/
-theorem overlap_domination_le (M : y → CMatrix b) (hM : ∀ j, (M j).PosSemidef) :
+theorem overlap_domination_le [Fintype b]
+    (P : ProjectiveMeasurement x a) (Q : ProjectiveMeasurement y a)
+    (M : y → CMatrix b) (hM : ∀ j, (M j).PosSemidef) :
     (∑ i, ∑ j, ((P.effects i * Q.effects j).trace).re •
         Matrix.kronecker (Matrix.single i i (1 : ℂ)) (M j)) ≤
       (P.rankOneTraceOverlap Q : ℝ) • Matrix.kronecker (1 : CMatrix x) (∑ j, M j) := by

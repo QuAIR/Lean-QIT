@@ -1511,8 +1511,7 @@ theorem cMatrixPosDefComplexPower_mul_star_self
         exact_mod_cast hnormSq
       simpa [D, Matrix.mul_apply, Matrix.diagonal, Matrix.conjTranspose_apply, mul_comm]
         using hstar_mul
-    · have hji : ¬ j = i := fun h => hij h.symm
-      simp [D, Matrix.mul_apply, Matrix.diagonal, hij, hji]
+    · simp [D, Matrix.mul_apply, Matrix.diagonal, hij]
   have hUct : Matrix.conjTranspose (U : CMatrix a) = star (U : CMatrix a) := by
     rw [← Matrix.star_eq_conjTranspose]
   have hstarUct : Matrix.conjTranspose (star (U : CMatrix a)) = (U : CMatrix a) := by
@@ -1630,8 +1629,7 @@ theorem cMatrixPosDefComplexPower_mul_rpow_mul_star
                 rw [Real.rpow_add hpos]
       simpa [Z, R, Matrix.mul_apply, Matrix.diagonal, Matrix.conjTranspose_apply]
         using hmul
-    · have hji : ¬ j = i := fun h => hij h.symm
-      simp [Z, R, Matrix.mul_apply, Matrix.diagonal, hij, hji]
+    · simp [Z, R, Matrix.mul_apply, Matrix.diagonal, hij]
   have hUct : Matrix.conjTranspose (U : CMatrix a) = star (U : CMatrix a) := by
     rw [← Matrix.star_eq_conjTranspose]
   have hstarUct : Matrix.conjTranspose (star (U : CMatrix a)) = (U : CMatrix a) := by

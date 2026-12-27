@@ -339,7 +339,7 @@ private theorem connection_input_castAdd (j : CausalJoin I O P Q)
       ((j.equivAB k) (cast (connFam₁_castAdd j k) (z (Fin.castAdd j.ba k)))) := by
   have hx := (heq_of_eq (connValues_castAdd j z k)).trans (cast_heq _ _)
   have h := connection_apply_heq _ _ (connections_get_castAdd j k) hx
-  simp only [Equiv.trans_apply, Equiv.symm_apply_apply] at h
+  simp only [Equiv.trans_apply, Equiv.toFun_as_coe, Equiv.symm_apply_apply] at h
   exact h.trans (cast_heq _ _)
 
 private theorem connection_input_natAdd (j : CausalJoin I O P Q)
@@ -349,7 +349,8 @@ private theorem connection_input_natAdd (j : CausalJoin I O P Q)
       (z (Fin.natAdd j.ab k)) := by
   have hx := (heq_of_eq (connValues_natAdd j z k)).trans (cast_heq _ _)
   have h := connection_apply_heq _ _ (connections_get_natAdd j k) hx
-  simp only [Equiv.trans_apply, Equiv.symm_apply_apply, Equiv.apply_symm_apply] at h
+  simp only [Equiv.trans_apply, Equiv.toFun_as_coe, Equiv.symm_apply_apply,
+    Equiv.apply_symm_apply] at h
   exact h.trans ((cast_heq _ _).trans (cast_heq _ _))
 
 private theorem cast_equiv_apply_heq {α β α' β' : Type u}

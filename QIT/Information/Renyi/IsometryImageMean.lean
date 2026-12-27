@@ -231,8 +231,7 @@ private theorem relativeEntropyPSDReferenceTraceLogE_rightZeroExtension_of_suppo
     rw [show cfc f ref =
         Matrix.fromBlocks (cfc f failure) 0 0 (cfc f sigma) by
       exact cMatrix_cfc_fromBlocks_diagonal hFailure hSigma f]
-    simp [rightZeroExtension, Matrix.fromBlocks_multiply,
-      Matrix.trace_fromBlocks_diagonal]
+    simp [rightZeroExtension, Matrix.fromBlocks_multiply]
   rw [relativeEntropyPSDReferenceTraceLogE_eq_coe_of_supports
       rho.rightZeroExtension hRef hSupportBlock,
     relativeEntropyPSDReferenceTraceLogE_eq_coe_of_supports rho hSigma hSupport]

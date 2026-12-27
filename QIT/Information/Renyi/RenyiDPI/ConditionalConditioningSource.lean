@@ -118,6 +118,7 @@ private theorem sandwichedRenyiPSDReferenceE_real_smul_reference_of_one_lt
   exact sandwichedRenyiPSDReferenceHighAlphaFinite_real_smul_reference_of_supports
     rho htau hSupport hscale alpha halpha
 
+omit [Fintype a] in
 private theorem smul_identityTensorStateMatrix_le_fullRankApprox
     (sigma : State b) {delta : Real} (hdelta : delta ∈ Set.Ioo (0 : Real) 1) :
     ((1 - delta : Real) • identityTensorStateMatrix (a := a) sigma) <=

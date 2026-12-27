@@ -227,9 +227,10 @@ theorem tensorPowMatrix_isHermitian {M : CMatrix a} (h : M.IsHermitian) :
       refine (Matrix.conjTranspose_kronecker M (tensorPowMatrix M n)).trans ?_
       rw [h, tensorPowMatrix_isHermitian h n]
 
+omit [Fintype a] [DecidableEq a] in
 /-- Right-nested operator tensor powers preserve positive
 semidefiniteness. -/
-theorem tensorPowMatrix_posSemidef {M : CMatrix a} (h : M.PosSemidef) :
+theorem tensorPowMatrix_posSemidef [Fintype a] [DecidableEq a] {M : CMatrix a} (h : M.PosSemidef) :
     (n : ℕ) → (tensorPowMatrix M n).PosSemidef
   | 0 => by
       rw [tensorPowMatrix_zero]

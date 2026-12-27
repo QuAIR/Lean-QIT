@@ -79,10 +79,10 @@ theorem cMatrix_rpow_neg_le_rpow_neg_of_posDef_le {A B : CMatrix a}
     CFC.rpow_le_rpow htIcc hinv
   have hBpow :
       CFC.rpow (CFC.rpow B (-1 : ℝ)) t = CFC.rpow B ((-1 : ℝ) * t) := by
-    exact CFC.rpow_rpow B (-1 : ℝ) t (by norm_num) hB.isStrictlyPositive
+    exact CFC.rpow_rpow B (-1 : ℝ) t hB.isStrictlyPositive
   have hApow :
       CFC.rpow (CFC.rpow A (-1 : ℝ)) t = CFC.rpow A ((-1 : ℝ) * t) := by
-    exact CFC.rpow_rpow A (-1 : ℝ) t (by norm_num) hA.isStrictlyPositive
+    exact CFC.rpow_rpow A (-1 : ℝ) t hA.isStrictlyPositive
   rw [hBpow, hApow] at hpow
   simpa [neg_mul, one_mul] using hpow
 
